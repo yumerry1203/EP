@@ -1,0 +1,55 @@
+{
+  "extends": "../node_modules/expo/tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "expo-router": [
+        "../node_modules/expo-router/build/index"
+      ],
+      "axios": [
+        "../node_modules/axios"
+      ],
+      "@/*": [
+        "./src/*"
+      ],
+      "@assets/*": [
+        "./assets/*"
+      ],
+      "@repo/api": [
+        "../packages/api/src/index.ts"
+      ],
+      "@repo/api/*": [
+        "../packages/api/src/modules/*"
+      ],
+      "@repo/design-token": [
+        "../packages/design-token/src/index.ts"
+      ],
+      "@repo/design-token/*": [
+        "../packages/design-token/src/*"
+      ],
+      "@repo/common-code": [
+        "../packages/common-code/src/index.ts"
+      ],
+      "@repo/common-code/*": [
+        "../packages/common-code/src/*"
+      ],
+      "@repo/icons": [
+        "../packages/icons/src/index.ts"
+      ],
+      "@repo/icons/*": [
+        "../packages/icons/src/*"
+      ]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.d.ts",
+    "nativewind-env.d.ts",
+    "declarations.d.ts"
+  ]
+}

@@ -1,0 +1,35 @@
+# EAS Build — 빌드에 불필요한 파일 제외
+# https://docs.expo.dev/build-reference/easignore/
+
+# 문서·설정
+docs/
+*.md
+CLAUDE.md
+.claude/
+
+# 테스트
+__tests__/
+__mocks__/
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+jest.config.cjs
+jest.setup.js
+coverage/
+
+# 개발 도구
+.vscode/
+.idea/
+.eslintrc.*
+eslint.config.*
+.prettierrc*
+
+# 환경 파일 (eas.json의 env로 주입)
+.env.local
+.env.development
+
+# 기타
+*.log
+.DS_Store
+Thumbs.db

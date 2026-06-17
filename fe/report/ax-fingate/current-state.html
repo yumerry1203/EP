@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AX · 자동화 현재 구현 현황 (as-is)</title>
+<style>
+  :root{--primary:#11C5A7;--primary-d:#0EA58C;--g1:#999;--g2:#666;--g3:#444;--g4:#1A1A1A;
+    --line:#e6e8eb;--bg:#fafbfc;--card:#fff;--ok:#11C5A7;--build:#E8923B;--phase:#7a86d6;
+    --okbg:#e7f8f4;--buildbg:#fdf1e4;--phasebg:#eef0fb;--aibg:#eaf3ff;--ai:#2f6fed}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    color:var(--g4);background:var(--bg);line-height:1.65;font-size:15px}
+  .page{max-width:920px;margin:0 auto;padding:44px 40px 100px}
+  header.top{border-bottom:2px solid var(--g4);padding-bottom:18px;margin-bottom:10px}
+  header.top h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+  header.top .sub{color:var(--g2);font-size:15px}
+  header.top .meta{margin-top:12px;font-size:12.5px;color:var(--g1)}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
+  .pill.asis{background:#e7f8f4;color:var(--primary-d);border:1px solid #bfe9df}
+  h2{font-size:19px;margin:34px 0 6px;border-top:1px solid var(--line);padding-top:24px}
+  h2 .ic{margin-right:8px}
+  .lede{color:var(--g2);margin:4px 0 14px}
+  .callout{background:var(--okbg);border:1px solid #bfe9df;border-left:4px solid var(--primary);border-radius:10px;padding:14px 16px;margin:16px 0}
+  .callout b{color:var(--primary-d)}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f3f5f7;font-weight:700;font-size:12.5px;color:var(--g3)}
+  tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even){background:#fcfdfe}
+  .b{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap}
+  .b.live{background:var(--okbg);color:var(--primary-d)}
+  .b.part{background:var(--buildbg);color:var(--build)}
+  .b.plan{background:var(--phasebg);color:var(--phase)}
+  .b.ai{background:var(--aibg);color:var(--ai)}
+  .b.det{background:#eef1f4;color:var(--g2)}
+  code{background:#f0f2f4;border-radius:5px;padding:1px 6px;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--g2);margin:8px 0 0}
+  .kpi{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0}
+  .kpi .c{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-align:center}
+  .kpi .n{font-size:24px;font-weight:800;color:var(--primary-d)}
+  .kpi .l{font-size:12px;color:var(--g2);margin-top:2px}
+  footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--g1)}
+  @media(max-width:680px){.page{padding:26px 18px}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <h1>AX · 자동화 현재 구현 현황 <span class="pill asis">as-is · 사실 기준</span></h1>
+  <div class="sub">"지금 무엇이 실제로 돌아가고 있나" — 대표 보고용 현황. (전략·로드맵은 별도 문서 <code>index.html</code>)</div>
+  <div class="meta">기준일 2026-06-16 · 레포 <code>fe</code> 실측 · 검증: lint·type-check·test·OpenAPI 전부 green</div>
+  <div class="legend">
+    <span><span class="b live">운영 중</span> 프로덕션/일상 사용</span>
+    <span><span class="b part">부분·휴면</span> 만들었으나 미활용/일부</span>
+    <span><span class="b plan">미착수</span> 계획</span>
+    <span>· <span class="b ai">AI</span> AI 기반 · <span class="b det">결정적</span> 스크립트</span>
+  </div>
+</header>
+
+<div class="callout">
+  <b>요약.</b> AX·자동화는 "0에서 시작"이 아니다. <b>이미 프로덕션에서 AI가 모든 MR을 자동 리뷰</b>(<code>review:ai</code>)하고, <b>서버 API 계약↔프론트 타입이 자동 동기화</b>(openapi-sync)되며, <b>Claude Code 하네스(에이전트 11·스킬 4·지식 13)</b>가 일상 개발에 쓰이고 있다. 디자인·기획 영역과 진행률/매니페스트 레이어가 다음 확장 지점이다.
+</div>
+
+<div class="kpi">
+  <div class="c"><div class="n">11</div><div class="l">AI 에이전트</div></div>
+  <div class="c"><div class="n">4</div><div class="l">스킬 (워크플로우)</div></div>
+  <div class="c"><div class="n">13</div><div class="l">지식 문서</div></div>
+  <div class="c"><div class="n">30</div><div class="l">자동생성 API 모듈</div></div>
+  <div class="c"><div class="n">1,244</div><div class="l">자동 테스트 (891+353)</div></div>
+</div>
+
+<h2><span class="ic">✅</span>1. 운영 중 (LIVE)</h2>
+<p class="lede">지금 매일/매 MR 단위로 실제 돌아가는 것.</p>
+<table>
+  <tr><th style="width:210px">항목</th><th>무엇</th><th style="width:130px">증거</th><th style="width:64px">유형</th></tr>
+  <tr><td><b>CI <code>review:ai</code></b></td><td><b>Claude Code가 모든 MR 자동 코드리뷰</b> — 이미 프로덕션 AX</td><td><code>.gitlab-ci.yml</code> review 스테이지</td><td><span class="b ai">AI</span></td></tr>
+  <tr><td><b>openapi-sync (스포크1)</b></td><td>서버 OpenAPI fetch→검증→타입 재생성. 필드 드리프트=컴파일에러로 차단</td><td><code>pnpm openapi</code>·<code>generated/openapi.ts</code> (오늘 green)</td><td><span class="b ai">AI</span><span class="b det">결정적</span></td></tr>
+  <tr><td><b>API codegen</b></td><td>30개 <code>@repo/api</code> 모듈이 OpenAPI 스키마 파생(Pick + 키 가드)</td><td><code>packages/api/src/modules</code> ×30</td><td><span class="b det">결정적</span></td></tr>
+  <tr><td><b>Claude Code 하네스</b></td><td>에이전트 11·스킬 4(api-review·docs-review·openapi-sync·unit-audit)·지식 13·커맨드 4</td><td><code>.claude/</code></td><td><span class="b ai">AI</span></td></tr>
+  <tr><td><b>Figma MCP 연동</b></td><td>디자인 토큰·화면 메타 읽기(<code>get_variable_defs</code> 등)</td><td>세션 MCP</td><td><span class="b ai">AI</span></td></tr>
+  <tr><td><b>unit-audit 스킬</b></td><td>화면 단위 기획/스펙↔코드 정합 점검(실행 가능)</td><td><code>.claude/skills/unit-audit</code></td><td><span class="b ai">AI</span></td></tr>
+  <tr><td><b>PostToolUse 훅</b></td><td>편집 즉시 <code>eslint --fix</code> + NativeWind 위반 검사</td><td>lint-on-edit·validate-nativewind</td><td><span class="b det">결정적</span></td></tr>
+  <tr><td><b>CI 검증 게이트</b></td><td>MR마다 lint+type-check+test 강제(verify_admin·verify_app)</td><td><code>.gitlab-ci.yml</code></td><td><span class="b det">결정적</span></td></tr>
+  <tr><td><b>git 훅(lefthook)</b></td><td>pre-commit 포맷·lint / pre-push type-check</td><td><code>lefthook.yml</code></td><td><span class="b det">결정적</span></td></tr>
+  <tr><td><b>자동 테스트</b></td><td>webAdmin 891(Jest+Playwright 32 spec) · appUser 353</td><td><code>pnpm test</code>·<code>pnpm e2e</code></td><td><span class="b det">결정적</span></td></tr>
+</table>
+
+<h2><span class="ic">🟠</span>2. 부분 · 휴면 (만들었으나 미활용/일부)</h2>
+<table>
+  <tr><th style="width:210px">항목</th><th>상태</th><th style="width:64px"></th></tr>
+  <tr><td><b>design-token-diff</b></td><td>스크립트·스냅샷 존재하나 <b>실사용 안 됨</b> — 비교 두 쪽이 모두 FE라 드리프트 구조 없음(전제 문제). → sync(생성/반영)로 전환 필요</td><td><span class="b part">휴면</span></td></tr>
+  <tr><td><b>작업 매니페스트(unit-registry)</b></td><td>화면↔코드↔Figma 조인 <b>골격 존재</b>, 단 기획(planning) Figma 노드 대부분 <code>TODO</code> → 기획↔코드 대조 아직 막힘</td><td><span class="b part">부분</span></td></tr>
+  <tr><td><b>registry 스냅샷</b></td><td>Figma 토큰·파일·spec 스냅샷 보유(<code>design-token-figma.json</code>·<code>figma-files.json</code>·<code>spec/</code>)</td><td><span class="b part">부분</span></td></tr>
+</table>
+
+<h2><span class="ic">⚪</span>3. 미착수 (계획)</h2>
+<table>
+  <tr><th style="width:230px">항목</th><th>내용</th><th style="width:90px">우선</th></tr>
+  <tr><td><b>design-token-sync (스포크2)</b></td><td>Figma→토큰 동기화 + 인라인/오류값 스캐너. <b>현재 미착수</b> — 사용자 결정: <b>즉시 적용 대상</b></td><td><span class="b live">지금</span></td></tr>
+  <tr><td>스펙 정합검증 스킬</td><td>기획 스펙 ↔ OpenAPI·공통코드 enum 자동 검증</td><td><span class="b live">지금</span></td></tr>
+  <tr><td>브리프→구조화 PRD 스킬</td><td>산문 기획 → 기계검증 가능 스펙</td><td><span class="b live">지금</span></td></tr>
+  <tr><td>as-built 생성기</td><td>코드·OpenAPI·Figma → "현재 동작" 스펙 복원 (유지보수·v2 핵심)</td><td><span class="b part">다음</span></td></tr>
+  <tr><td>결정적 진행률 집계 + 대시보드</td><td>Figma노드·파일·테스트로 진행률 자동 산출, 비개발자 읽기전용 뷰</td><td><span class="b part">다음</span></td></tr>
+  <tr><td>Code Connect (Figma↔코드)</td><td>핸드오프 시 실코드 컴포넌트 노출 (<code>shared/ui</code>·<code>@repo/icons</code>부터)</td><td><span class="b plan">이후</span></td></tr>
+  <tr><td>커버리지·단일 화면 포털 / 비개발자 surface</td><td>스펙↔Figma↔코드↔테스트 결손 한 표 + 비-Git 입력창</td><td><span class="b plan">이후</span></td></tr>
+  <tr><td>스포크3(기획/QA)·스포크4(신규기능)</td><td>구조화 QA 자동검증 / 시안→구현 — 구상 단계</td><td><span class="b plan">구상</span></td></tr>
+</table>
+
+<h2><span class="ic">📊</span>4. 한 줄 위치 정리</h2>
+<table>
+  <tr><th>영역</th><th>현재</th></tr>
+  <tr><td><b>개발(코드)</b></td><td><span class="b live">상당 자동화</span> — API 계약 동기화·codegen·AI MR리뷰·테스트·하네스. 서버가 모노레포로 들어와도 OpenAPI 경계로 동일 확장</td></tr>
+  <tr><td><b>디자인</b></td><td><span class="b part">착수 직전</span> — Figma MCP 연동은 있음. 토큰 동기화(스포크2)가 즉시 적용 1순위</td></tr>
+  <tr><td><b>기획</b></td><td><span class="b plan">미착수</span> — 매니페스트 planning 노드·스펙 검증·as-built가 진입점</td></tr>
+  <tr><td><b>진행률/WBS</b></td><td><span class="b plan">미착수</span> — 매니페스트 위 결정적 집계로 신규 구축 예정</td></tr>
+</table>
+
+<footer>
+  as-is 현황 (2026-06-16 기준) · 출처: <code>fe</code> 레포 실측 + <code>report/automation-loop.md</code>·<code>design-token-sync.md</code>. 전략·로드맵·AX 카탈로그는 <code>index.html</code> 참조.
+</footer>
+</div>
+</body>
+</html>

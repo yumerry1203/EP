@@ -1,0 +1,49 @@
+# lefthook — git pre-commit / pre-push 훅
+#
+# 설치: `pnpm install` 시 root `prepare` 스크립트가 `lefthook install` 을 자동 실행
+# 수동 재설치: `pnpm exec lefthook install`
+# 우회 (긴급용): `git commit --no-verify` / `git push --no-verify`
+#                — CI 의 verify_admin / verify_app 잡이 동일 검증을 한 번 더 강제하므로
+#                  로컬 우회해도 MR 머지는 막힌다.
+#
+# 정책:
+# - pre-commit: staged 파일에만 `prettier --write` + `eslint --fix` (빠름, 변경 최소)
+#   webAdmin/appUser 는 prettier(포맷·className 정렬) 후 eslint(룰·import 정렬)를 한 프로세스에서
+#   순차 실행(scripts/eslint-{webadmin,appuser}-staged.mjs) — parallel 유지하며 동시 쓰기 경쟁 회피.
+#   packages 는 eslint 만(루트 prettier 포맷 대상 아님).
+#   ※ Claude Code 세션의 PostToolUse hook (.claude/hooks/lint-on-edit.mjs) 과 별개로
+#      일반 git 흐름(IDE 저장·CLI commit)도 같은 룰을 통과시킴.
+# - pre-push: `pnpm type-check` 전체 (push 직전 1회. local commit 흐름 방해 X)
+#
+# Windows + 한글 경로 사용자(@user)는 lefthook v1.7+ 권장.
+
+pre-commit:
+  parallel: true
+  commands:
+    lint-webadmin:
+      glob: "webAdmin/**/*.{ts,tsx,js,jsx}"
+      # {staged_files}는 fe/ 기준 상대 경로(webAdmin/src/...)로 전달되지만
+      # ESLint는 fe/webAdmin/ CWD에서 실행되므로 경로 정규화 스크립트 경유
+      run: node scripts/eslint-webadmin-staged.mjs {staged_files}
+      stage_fixed: true
+    lint-appuser:
+      glob: "appUser/**/*.{ts,tsx,js,jsx}"
+      run: node scripts/eslint-appuser-staged.mjs {staged_files}
+      stage_fixed: true
+    lint-packages:
+      glob: "packages/**/*.{ts,tsx,js,jsx}"
+      # packages 변경은 양쪽 앱에 영향 — webAdmin eslint 룰로 검증 (appUser RN 룰 미적용 자원이라 webAdmin 룰이 적정)
+      # webAdmin cwd 기준이므로 ../packages 경로 변환은 scripts/eslint-packages-staged.mjs 에서 처리
+      run: node scripts/eslint-packages-staged.mjs {staged_files}
+      stage_fixed: true
+
+pre-push:
+  commands:
+    type-check:
+      # 양쪽 앱 + packages 병렬 (root type-check 스크립트와 동일)
+      run: pnpm type-check
+    type-check-e2e:
+      # webAdmin E2E 스펙(e2e/**/*.ts)은 tsc -b 대상이 아니라 별도 프로젝트 —
+      # 스펙 변경이 push 전 검증 없이 통과하던 갭을 막는다 (tsconfig.e2e.json 단독, 수 초)
+      glob: "webAdmin/e2e/**/*.ts"
+      run: pnpm type-check:admin:e2e

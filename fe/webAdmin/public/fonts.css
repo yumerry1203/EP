@@ -1,0 +1,36 @@
+/**
+ * Pretendard — HTML에서 먼저 로드 (Vite 번들 CSS보다 앞서 @font-face 등록).
+ * 내용은 packages/design-token/src/styles/fonts.css 와 동일하게 유지.
+ * public/fonts/ 에 Pretendard-Bold.woff2 포함 필요 (font-weight 700 / Tailwind font-bold).
+ */
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Pretendard-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Pretendard-Medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Pretendard-SemiBold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Pretendard-Bold.woff2') format('woff2');
+}

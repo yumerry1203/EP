@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AX 빌드 플랜 1·2·3 — 내역별 설명</title>
+<style>
+  :root{--primary:#11C5A7;--primary-d:#0EA58C;--g1:#999;--g2:#666;--g3:#444;--g4:#1A1A1A;
+    --line:#e6e8eb;--bg:#fafbfc;--card:#fff;--ok:#11C5A7;--build:#E8923B;--phase:#7a86d6;
+    --okbg:#e7f8f4;--buildbg:#fdf1e4;--phasebg:#eef0fb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    color:var(--g4);background:var(--bg);line-height:1.65;font-size:15px}
+  .page{max-width:940px;margin:0 auto;padding:44px 40px 100px}
+  header.top{border-bottom:2px solid var(--g4);padding-bottom:18px;margin-bottom:18px}
+  header.top h1{font-size:25px;margin:0 0 6px}
+  header.top .sub{color:var(--g2)}
+  header.top .meta{margin-top:10px;font-size:12.5px;color:var(--g1)}
+  h2{font-size:19px;margin:30px 0 6px;border-top:1px solid var(--line);padding-top:22px}
+  .lede{color:var(--g2);margin:4px 0 14px}
+  .callout{background:var(--okbg);border:1px solid #bfe9df;border-left:4px solid var(--primary);border-radius:10px;padding:13px 16px;margin:14px 0}
+  .callout b{color:var(--primary-d)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f3f5f7;font-weight:700;font-size:12.5px;color:var(--g3);width:120px}
+  tr:last-child td{border-bottom:none}
+  code{background:#f0f2f4;border-radius:5px;padding:1px 6px;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 20px 16px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+  .card h3{font-size:17px;margin:16px 0 2px}
+  .card .tagline{color:var(--g2);font-size:13px;margin:0 0 6px}
+  .b{display:inline-block;padding:2px 9px;border-radius:6px;font-size:11.5px;font-weight:700}
+  .b.now{background:var(--okbg);color:var(--primary-d)}
+  .b.next{background:var(--buildbg);color:var(--build)}
+  .b.later{background:var(--phasebg);color:var(--phase)}
+  ol,ul{margin:6px 0;padding-left:20px}
+  li{margin:3px 0}
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;font-size:13px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+  .arrow{color:var(--g1);font-size:18px}
+  .dep{display:flex;align-items:stretch;gap:0;margin:14px 0;flex-wrap:wrap}
+  .dep .n{flex:1 1 0;min-width:140px;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;background:var(--card)}
+  .dep .a{display:flex;align-items:center;padding:0 8px;color:var(--g1);font-size:18px}
+  footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--g1)}
+  @media(max-width:680px){.page{padding:26px 18px}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <h1>AX 빌드 플랜 1·2·3 — 내역별 설명</h1>
+  <div class="sub">"어떻게 만드는가"를 항목별로. 전략 = <code>index.html</code> · 남은작업 = <code>next-steps.md</code> (같은 폴더 report/ax-fingate/).</div>
+  <div class="meta">2026-06-16 · #1 구현 심층 <code>design-token-scan.md</code> · 패턴 정본 <code>.claude/knowledge/automation-loop.md</code></div>
+</header>
+
+<h2>먼저 — "플랜"과 "구현"은 다른 단계</h2>
+<p class="lede">각 항목은 <b>플랜(문서) → 승인 → 구현(코드)</b> 2단계로 진행됩니다.</p>
+<div class="flow">
+  <span class="step"><b>① 플랜</b><br>어떤 파일·순서·테스트로 (코드 X)</span>
+  <span class="arrow">→</span>
+  <span class="step"><b>② 승인</b><br>사람이 플랜 검토</span>
+  <span class="arrow">→</span>
+  <span class="step"><b>③ 구현</b><br>TDD 태스크별: 실패테스트→구현→통과→커밋</span>
+  <span class="arrow">→</span>
+  <span class="step"><b>④ 리뷰</b><br>태스크마다 점검</span>
+</div>
+<div class="callout"><b>공통 원칙.</b> 검출·집계는 <b>결정적 스크립트</b>(공짜·정확), AI는 해석·생성에만 → 토큰 절약. 자동수정은 exact·되돌림 가능할 때만, 모호하면 사람 게이트. (automation-loop 철학)</div>
+
+<h2>의존성 — 왜 1 → 2 → 3 순서인가</h2>
+<div class="dep">
+  <div class="n"><b>① 디자인 토큰 스캐너</b><br><span style="font-size:12px;color:#999">독립 — 매니페스트 불필요</span></div>
+  <div class="a">→</div>
+  <div class="n"><b>② 매니페스트 토대<br>+ 스펙 검증</b><br><span style="font-size:12px;color:#999">기획 AX의 바닥</span></div>
+  <div class="a">→</div>
+  <div class="n"><b>③ as-built<br>+ 진행률</b><br><span style="font-size:12px;color:#999">②의 토대 위에서 동작</span></div>
+</div>
+<p>①은 아무 토대 없이 바로 가능(빠른 성과). ③(진행률·as-built)은 ②의 <b>작업 매니페스트</b>가 있어야 데이터가 모이므로 마지막.</p>
+
+<div class="card">
+  <h3>① 디자인 토큰 스캐너 <span class="b now">구현·푸시 완료 ✓</span></h3>
+  <p class="tagline">디자인 AX · 독립 적용 가능 · 가장 빠른 성과</p>
+  <table>
+    <tr><th>무엇</th><td>코드에서 토큰을 벗어난 arbitrary className(<code>rounded-[12px]</code>·<code>bg-[#11C5A7]</code>·<code>text-[15px]</code>·<code>mt-[13px]</code>)을 검출해 리포트</td></tr>
+    <tr><th>왜</th><td>토큰 이탈은 valid TS라 tsc가 못 잡음 → 디자인 일관성 무너짐을 자동 감시</td></tr>
+    <tr><th>어떻게</th><td>순수 검출 함수(정규식 4규칙) + allowlist(중앙+인라인 주석) + CLI가 양앱 소스 워크 → JSON/MD 리포트. <b>비차단</b>(기본 exit 0, <code>--strict</code>만 위반 시 실패)</td></tr>
+    <tr><th>만들 파일</th><td><code>scripts/design-token-scan.{rules,config,test}.mjs</code> + CLI <code>.mjs</code> + <code>pnpm design-token-scan</code></td></tr>
+    <tr><th>단계</th><td>6 태스크 TDD: radius검출 → color → typography·spacing → allowlist → CLI(리포트) → 배선</td></tr>
+    <tr><th>의존성</th><td>없음 (독립)</td></tr>
+    <tr><th>상태</th><td><b>구현·테스트(node:test 26)·푸시 완료</b> — Tier-1+2+NativeWind. 심층 <code>design-token-scan.md</code></td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h3>② 매니페스트 토대 + 스펙 정합검증 <span class="b next">다음 · 플랜 미작성</span></h3>
+  <p class="tagline">기획 AX 진입점 · ③의 토대</p>
+  <table>
+    <tr><th>무엇</th><td>(a) <code>registry/unit-registry.yaml</code>을 "작업 매니페스트(SoT)"로 키움 — 화면별 기획(Figma planning 노드)↔디자인↔코드↔api↔e2e 좌표를 <code>screenCode</code> 한 키로 엮음 (현재 planning 노드 대부분 <code>TODO</code> → 채움). (b) 기획 스펙 ↔ OpenAPI·공통코드 enum <b>자동 정합검증</b></td></tr>
+    <tr><th>왜</th><td>기획↔코드 대조가 막혀 있음(planning 좌표 비어서). 채우면 "기획엔 있는데 코드 없음" 같은 갭이 한 표에 뜸. 검증은 "스펙의 필드/enum이 서버에 실재하나"를 결정적으로 잡음</td></tr>
+    <tr><th>어떻게</th><td>registry 스키마 확장 + 검증 스크립트(<code>openapi-sync</code> 패턴 재사용 — 스펙 행 ↔ OpenAPI/공통코드 대조, 갭은 삭제 말고 보고)</td></tr>
+    <tr><th>만들 파일(예상)</th><td>registry 좌표 보강, <code>scripts/spec-verify.mjs</code>(가칭), 기획 입력 형식 정의</td></tr>
+    <tr><th>의존성</th><td>③의 토대 (매니페스트가 있어야 진행률·as-built가 데이터를 가짐)</td></tr>
+    <tr><th>상태</th><td>플랜 미작성 — ①의 다음. "플랜 #2 써줘" 하면 상세화</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h3>③ as-built 생성기 + 진행률 집계 <span class="b later">이후 · 플랜 미작성</span></h3>
+  <p class="tagline">유지보수·v2 ROI 최고 · WBS 토대</p>
+  <table>
+    <tr><th>무엇</th><td>(a) <b>as-built</b>: 코드+OpenAPI+Figma를 읽어 "이 화면은 지금 이렇게 동작" 스펙을 복원. (b) <b>진행률</b>: Figma노드·코드파일·테스트 존재 여부로 화면별 진행률을 자동 산출</td></tr>
+    <tr><th>왜</th><td>유지보수·v2 최대 병목 = "현재 뭐가 돼 있지?". 복원해주면 기획자가 백지가 아니라 현행 위에서 작업. 진행률은 "상태 입력" 없이 자동 갱신 → WBS·대시보드 토대</td></tr>
+    <tr><th>어떻게</th><td>진행률 = <b>결정적 집계 스크립트</b>(파일/노드/테스트 카운트). as-built = AI가 화면별 코드·계약 읽어 스펙 초안 생성(게이트). 둘 다 ②의 매니페스트를 조인키로 사용</td></tr>
+    <tr><th>만들 파일(예상)</th><td><code>scripts/progress-aggregate.mjs</code>(가칭), as-built 생성 스킬(<code>.claude/skills</code>), 읽기전용 대시보드(선택)</td></tr>
+    <tr><th>의존성</th><td>②(매니페스트) 필요 — 없으면 집계할 조인키가 없음</td></tr>
+    <tr><th>상태</th><td>플랜 미작성 — ② 다음. "플랜 #3 써줘" 하면 상세화</td></tr>
+  </table>
+</div>
+
+<h2>요약</h2>
+<table>
+  <tr><th style="width:40px">#</th><th style="width:auto">항목</th><th style="width:90px">직군</th><th style="width:110px">상태</th></tr>
+  <tr><td>1</td><td>디자인 토큰 스캐너</td><td>디자인</td><td><span class="b now">플랜 완료</span></td></tr>
+  <tr><td>2</td><td>매니페스트 토대 + 스펙 검증</td><td>기획</td><td><span class="b next">플랜 미작성</span></td></tr>
+  <tr><td>3</td><td>as-built + 진행률 집계</td><td>유지보수·WBS</td><td><span class="b later">플랜 미작성</span></td></tr>
+</table>
+<p>다음 행동: ①은 구현·푸시 완료. ②③은 병렬 세션 매니페스트/unit-audit 안정 후(<code>next-steps.md</code> 참고). 각 항목은 위 "플랜→승인→구현→리뷰" 단계를 탑니다.</p>
+
+<footer>
+  빌드 플랜 개요 · #1 심층 = <code>design-token-scan.md</code> · 전략 = <code>index.html</code> · 남은작업 = <code>next-steps.md</code> (모두 report/ax-fingate/)
+</footer>
+</div>
+</body>
+</html>

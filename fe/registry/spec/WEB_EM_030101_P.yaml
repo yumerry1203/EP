@@ -1,0 +1,9 @@
+# 구조화 기획 스펙 — 일정관리 행사 미선택 빈상태 WEB_EM_030101_P
+# ⚠️ 검수(행사관리.md)가 "일치"로 본 항목인데 spec-check 로 드리프트 확정됨:
+#    기획/design(2541:20206) = "일정 관리는 행사 선택 후 이용하실 수 있습니다."
+#    코드(ScheduleSelectEventGuide.tsx:16) = "일정 관리를 하려면 행사 선택 후 이용해주세요." → 카피 드리프트
+screenCode: WEB_EM_030101_P
+unit: 일정관리
+code: features/event/schedule
+copy:
+  - "일정 관리는 행사 선택 후 이용하실 수 있습니다"   # 기획 정문구 — 코드 드리프트로 MISS 기대

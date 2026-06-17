@@ -1,0 +1,4 @@
+# webAdmin — B2B 관리자 전용 앱
+# 검색엔진 크롤링 전면 차단
+User-agent: *
+Disallow: /

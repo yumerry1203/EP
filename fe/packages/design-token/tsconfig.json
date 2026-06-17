@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    // ES2022: 모노레포 단일 target — tsup 번들 최종 문법은 tsup 설정, 여기서는 타입 검사 정렬
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    // skipLibCheck: 외부 .d.ts 충돌 방지 — tsup 산출물 위주이므로 실질 영향 없음
+    "skipLibCheck": true,
+    "declaration": true,
+    "declarationMap": true,
+    "noEmit": true
+  },
+  "include": ["src/**/*"]
+}

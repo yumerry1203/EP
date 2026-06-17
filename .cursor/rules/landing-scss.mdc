@@ -1,0 +1,71 @@
+---
+description: Landing SCSS — _layout-centric layout, vars/mixins tokens, nesting, desktop-first responsive; no stray CSS vars
+globs: landing/scss/**/*.scss
+alwaysApply: false
+---
+
+# Landing: SCSS
+
+작업 범위: `landing/scss/**/*.scss`. 세부 명세는 `.cursor/agents/landing-interactive-fe-senior.md`.
+
+## 파일 역할
+
+| 내용 | 파일 |
+|:---|:---|
+| 레이아웃·섹션 배치·반응형 | `_layout.scss` **필수** |
+| `@include mobile` 등 breakpoint mixin | `_mixins.scss` |
+| 색·간격·z-index 등 반복 토큰 | `_variables.scss` |
+| reset·글로벌 베이스 | `_common.scss` |
+
+엔트리 `style.scss`의 `@use` 순서 준수.
+
+## 토큰 (`_variables.scss`)
+
+- 이 레포는 `:root { --*` } 패턴 가능. **새 토큰은 이 파일 한곳**에 추가.
+- 각 partial에 임의 `--foo` 또는 **난잡한 `var()` 새로 발명 금지**.
+
+```scss
+span {
+  color: var(--color-primary);
+}
+```
+
+## Nesting · 선택자
+
+- **항상 nesting** (섹션 루트 기준).
+- 과한 depth 피함; 깊어지면 블록을 나누거나 주석으로 구역화.
+
+## 반응형 (desktop-first)
+
+- 기본 = 데스크톱. 태블릿·모바일 명시 처리.
+- absolute 깨짐 방지, `clamp`/미디어쿼리로 타이포·간격 축소, **`overflow-x` 없음**.
+- 미디어쿼리는 mixin으로만 작성.
+
+```scss
+@include mobile {
+  // overrides
+}
+```
+
+## 주석
+
+- 주요 구간마다 블록 주석:
+
+```scss
+/* =========================
+   Hero Section
+========================= */
+```
+
+## 단위 · z-index
+
+- **`rem` 우선**. z-index 레이어는 `_variables.scss`에 정의 후 사용.
+
+## blur / glow / motion 준비
+
+- 배경 연출은 filter·pseudo·gradient 우선.
+- 카드 진입/stagger 등은 레이아웃이 깨지지 않는 `transform` 친화 구조 유지.
+
+## 금지
+
+- 인라인·`<style>`, Tailwind (`landing-html-js.mdc`와 동일 적용 의도).

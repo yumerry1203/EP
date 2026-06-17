@@ -1,0 +1,60 @@
+node_modules
+dist
+pnpm-debug.log*
+.idea
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+
+# 패키지 매니저 가드 — pnpm 단일화 모노레포
+# 실수로 npm/yarn install 을 돌리면 생성되는 lock 파일을 차단해
+# pnpm-lock.yaml 과의 충돌·일관성 깨짐을 방지한다 (정본은 pnpm-lock.yaml 만)
+package-lock.json
+**/package-lock.json
+yarn.lock
+**/yarn.lock
+
+# Claude Code — 개인 로컬 메모리·설정만 제외 (팀 공유 파일은 커밋)
+.claude/agent-memory-local/
+.claude/settings.local.json
+
+# appUser — EAS Submit용 Google Play 서비스 계정 JSON (eas.json → serviceAccountKeyPath)
+**/play-store-key.json
+
+# Playwright MCP (Claude Code 플러그인 캐시)
+.playwright-mcp/
+
+# Coverage reports
+coverage/
+
+# Expo cache
+.expo/
+
+# TypeScript incremental builds
+**/.tsbuildinfo
+
+# Cursor
+.cursor/
+
+# 검증 스크립트 생성물 — 로컬 전용 (OpenAPI 캐시 .cache-openapi.json + api/design-token 리포트)
+scripts/output/
+
+# bkit
+.bkit/
+
+# 병렬 세션 작업 파일 잠금 (로컬 전용)
+.claude/working-files.json
+
+# 개인 실험용 스크립트 (로컬 전용)
+.superpowers/
+
+# 개인 코덱스 메모리
+.agents
+.codex
+AGENTS.md
+
+# agent-device 디바이스 테스트 로컬 산출물 (계정·증거 스샷 — 개발자별 로컬)
+.dt-local/
+
+plans/
+.pnpm-store/

@@ -1,0 +1,59 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# Claude Code 구현 계획 파일 (로컬 전용 — fe/CLAUDE.md §구현 계획)
+docs/superpowers/
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Firebase 자격증명 (네이티브 SDK 초기화용 — 커밋 금지, EAS Secret 으로 빌드 머신에 주입)
+google-services.json
+GoogleService-Info.plist
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files 
+.env
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+app-example
+
+# generated native folders
+/ios
+/android
+
+# Claude Code · 기타 에이전트 — 이 프로젝트 하위의 .claude/ 는 개인 로컬 메모리만 존재
+# (팀 공유 하네스 — agents/skills/commands/hooks/knowledge — 는 fe/.claude/ 에 있음)
+.claude/
+.cursor/
+
+# Android 릴리즈 서명 값 (with-android-signing 플러그인이 읽음) — 절대 커밋 금지
+keystore.properties

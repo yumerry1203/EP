@@ -1,0 +1,183 @@
+# appUser 화면 좌표 격자 (SSOT) — webAdmin unit-registry.yaml 의 앱 판 (v1, 2026-06-16)
+# ---------------------------------------------------------------------------
+# 코드(appUser) 기반. 기획=planning 460:32845([APP] 앱 기획_최신버전). screenCode=APP_*.
+# design=웹과 **동일 파일**(nAkmE607jA6z6ONQUFMyRt, EF_디자인), 앱 화면은 캔버스 페이지로 분리(meta.appDesignCanvases). 2026-06-16 스크린샷 내용대조로 부착.
+# 코드 경로 = appUser/src/features/* · 라우트 = Expo Router appUser/app/(auth|app)/*.
+# ⚠️ design 스크램블 심함(웹과 동일): frame명 screenCode ≠ 실제 내용(예 APP_LOGIN_0101_P=로그인 아니라 "조직선택", APP_MY_0104_P=조직변경 아니라 "설정").
+#    그래서 design 노드는 **frame 코드/planning 코드 신뢰 말고 get_screenshot 내용으로 확정**. value=node 는 내용검증분, TODO/none 은 미발견/부재.
+# node-id 표기: 콜론형. SSOT 분리 — 좌표만, 필드/계약은 @repo/api·appUser/CLAUDE.md.
+# ===========================================================================
+
+meta:
+  planningCanvas: "460:32845"     # [APP] 앱 기획_최신버전
+  appDesignFileKey: nAkmE607jA6z6ONQUFMyRt   # = 웹과 동일 파일. 앱 화면은 아래 캔버스 페이지에 분산
+  appDesignCanvases: { 공통: "20:20860", 로그인_회원가입: "20:20861", 초대응답플로우: "3372:23339", 행사: "20:20862", today: "1:14", 알림: "20:20863", 내정보: "20:20864" }
+  screenCodeFamilies: { APP_LOGIN: 인증, APP_SU: 회원가입, APP_HOME: 행사/홈, APP_CM: 행사상세(잠정), APP_TODAY: 투데이, APP_MY: 마이페이지, APP_NOTI: 알림, APP_INV: 초대 }
+
+# ===========================================================================
+# 인증 (auth) — (auth)/* 비인증 플로우 + Step
+# ===========================================================================
+인증:
+
+  로그인:
+    route: (auth)/login
+    code: features/auth/login
+    api: [auth, device]
+    e2e: TODO
+    figma: { planning: "4660:54265", design: "4189:18128" }   # design=로그인(이메일/비번) 내용확정. ※frame명 APP_LOGIN_01_P
+  스플래시/진입:
+    route: (app)/index · onboarding
+    code: features/onboarding
+    api: []
+    e2e: TODO
+    figma: { planning: "4660:54610", design: "6527:3474" }   # design=온보딩 슬라이드(행사 초대 간편하게…, 다음/건너뛰기) 내용확정. ※공통캔버스 frame명 APP_CM_0202_G(스크램블). 권한안내=6702:11146(APP_CM_0201_G)
+  아이디찾기:
+    route: (auth)/find-id · (auth)/select-id
+    code: features/auth/find
+    api: [account, mobile-auth]
+    e2e: TODO
+    figma: { planning: "4660:53153", design: "14126:7909" }   # design=아이디찾기(이름입력) 내용확정. ※frame명 APP_LOGIN_0201_P_1/2
+  비밀번호재설정:
+    route: (auth)/find-pw · (auth)/reset-pw · (auth)/setting-pw
+    code: features/auth/find
+    api: [account, mobile-auth]
+    e2e: TODO
+    figma: { planning: "4660:52966", design: "14126:8145" }   # design=비밀번호 재설정(이메일입력) 내용확정. ※frame명 APP_LOGIN_0301_P_1/3(스크램블)
+  회사선택:
+    route: (auth)/select-org
+    code: features/auth/select-org
+    api: [auth, invite]
+    e2e: TODO
+    figma: { planning: "4660:52627", design: "4447:11393" }   # design=회사선택(가입/초대 조직, 거절·수락) 내용확정. ※frame명 APP_LOGIN_0101_P_1/2(스크램블)
+  회원가입:
+    route: (auth)/sign-up · (auth)/invite-email · (auth)/invite/[clientNameEnglish]
+    code: features/auth/signup
+    api: [auth, invite, mobile-auth, signup]
+    e2e: TODO
+    figma: { planning: "7272:42208", design: "4218:40014" }   # design=회원가입(초대 이메일 인증) 내용확정. ※frame명 APP_SU_0101_P
+  로그인스텝:
+    route: (auth)/login-step/{participation,schedule,uniform}
+    code: features/auth/login-step
+    api: [auth]
+    e2e: TODO
+    figma: { planning: TODO, design: "8806:33034" }   # 로그인 후 Step 3종(사용자 제공). 참가여부: 8806:32996·33034·33058·33081·33085 / 옵션일정선택: 5793:25364·5628:75317·6089:34230·6089:34259·6089:34469·6089:34940·10064:30769·10064:31259·10103:36142·10206:41523 / 단체복: 5214:13923. 대표=참가여부 8806:33034 (8806:32996은 초대수락 초대장도착과 공유)
+  약관재동의:
+    route: (auth)/terms-reagree
+    code: features/auth/terms-reagree
+    api: [terms]
+    e2e: TODO
+    figma: { planning: TODO, design: none }   # 확정부재(design): 전용 재동의 시안 없음 — 약관 전문/동의 공유화면 재사용(약관전문=14348:33167 APP_SU_02_P · 약관동의팝업=APP_SU_020202_POP). 웹과 동일
+
+# ===========================================================================
+# 초대 (invitation) — 딥링크/알림 진입 초대 수락
+# ===========================================================================
+초대:
+
+  초대수락:
+    route: (딥링크/알림 → invitation)
+    code: features/invitation
+    api: [invite]
+    e2e: TODO
+    figma: { planning: "4660:51844", design: "8806:32996" }   # design=초대장 도착(불참/참가하기) 내용확정. ※frame명 APP_INV_01_P_1/4
+
+# ===========================================================================
+# 행사 (event) — (app)/events/*  ※APP_HOME/APP_CM ↔ event 매핑 v1 잠정
+# ===========================================================================
+행사:
+
+  행사목록:
+    route: (app)/events
+    code: features/event/list
+    api: [event]
+    e2e: TODO
+    figma: { planning: "5399:51246", design: "8724:5285" }   # design=행사목록(준비중/진행중/종료 탭 + 행사카드) 내용확정. ※frame명 APP_HOME_01012_T
+  행사상세:
+    route: (app)/events/[id]
+    code: features/event/detail
+    api: [event-participant-self, schedule, mypage]
+    e2e: TODO
+    figma: { planning: "5399:56384", design: "8601:55371" }   # design=행사상세(참가 여부 선택, 불참/참가하기) 내용확정. ※frame명 APP_HOME_0301_P
+  일정상세:
+    route: (app)/events/[id]/schedule/[scheduleId]
+    code: features/event/schedule
+    api: [event-participant-self]
+    e2e: TODO
+    figma: { planning: TODO, design: "9972:31805" }   # design=상세 일정 보기(일정명/시간/운영자공지/일정공지) 내용확정. ※frame명 APP_HOME_02010101_P
+
+# ===========================================================================
+# 투데이 (today) — (app)/today/*
+# ===========================================================================
+투데이:
+
+  오늘:
+    route: (app)/today
+    code: features/today
+    api: [today, schedule, event-participant-self, event-transport]
+    e2e: TODO
+    figma: { planning: "5399:59747", design: "8365:4066" }   # design 자가확정(1:1): 오늘 홈(일정 리스트+교통/객실/단체복/코스+날씨, 운영자). ※frame명 APP_TODAY_010101_P
+  오늘일정상세:
+    route: (app)/today/events/[id]/schedule/[scheduleId]
+    code: features/today
+    api: [schedule]
+    e2e: TODO
+    figma: { planning: "5399:59629", design: "8087:19640" }   # design=오늘 일정 변형(날짜+지도+날씨+단체복 시트). ※frame명 APP_TODAY_0102_P. 단일 일정 상세 전용 프레임은 별도일 수 있음(잠정)
+  교통체크:
+    route: (app)/today/transport/check
+    code: features/today/transport
+    api: [event-transport]
+    e2e: TODO
+    figma: { planning: "6065:49098", design: "10064:28860" }   # design=인원 체크(집결지, 체크인 N/전체, 대기자만보기, 참가자+배정/대기) 내용확정 — 코드 TransportCheckPage 와 정확 일치. ※frame명 APP_TODAY_010101_P
+
+# ===========================================================================
+# 마이페이지 (myinfo) — (app)/myinfo/*
+# ===========================================================================
+마이페이지:
+
+  회원정보:
+    route: (app)/myinfo · (app)/myinfo/profile
+    code: features/myinfo/profile
+    api: [mypage]
+    e2e: TODO
+    figma: { planning: "7272:39294", design: "6051:24668" }   # design=내 정보 메인(프로필+행사카운트+조직변경+로그아웃) 내용확정. ※frame명 MY_0101_P
+  휴대폰변경:
+    route: (app)/myinfo/profile/edit/phone
+    code: features/myinfo/phone-change
+    api: [mypage, mobile-auth]
+    e2e: TODO
+    figma: { planning: "7272:39103", design: "5046:34517" }   # design=휴대전화번호 변경(번호 입력) 내용확정. ※frame명 MY_01020202_P_1/2 (5046:33731은 프로필 보기)
+  비밀번호변경:
+    route: (app)/myinfo/profile/password-change
+    code: features/myinfo/password-change
+    api: [mypage]
+    e2e: TODO
+    figma: { planning: "7272:38751", design: "5127:7533" }   # design=비밀번호 변경(현재/새/새확인) 내용확정. ※frame명 MY_010203_P
+  조직변경:
+    route: (app)/myinfo/org-change
+    code: features/myinfo/org
+    api: [mypage, auth]
+    e2e: TODO
+    figma: { planning: "7272:39425", design: "5199:3621" }   # design=조직 변경(대표관리자/관리자/변경불가) 내용확정. ※frame명 MY_0103_P
+  설정:
+    route: (app)/myinfo/settings/*
+    code: features/myinfo/settings
+    api: []
+    e2e: TODO
+    figma: { planning: "7272:38353", design: "5241:23619" }   # design=설정(알림설정/권한/조직탈퇴신청/약관/사업자정보) 내용확정. ※frame명 APP_MY_0104_P(스크램블). 조직탈퇴신청=5153:37610
+  대기행사:
+    route: (app)/myinfo/pending-events
+    code: features/myinfo/pending-events
+    api: [mypage]
+    e2e: TODO
+    figma: { planning: TODO, design: TODO }   # 코드가 스텁("서비스 준비 중", getMyPendingEventList API 제거 상태) — 전용 design 시안 미발견. API 부활 시 재확정
+
+# ===========================================================================
+# 알림 (notification) — (app)/noti/*
+# ===========================================================================
+알림:
+
+  알림목록:
+    route: (app)/noti
+    code: features/notification
+    api: [notification, device]
+    e2e: TODO
+    figma: { planning: "4660:50311", design: "6284:54026" }   # design=알림 목록(필터 셀렉트+알림 리스트) 내용확정. ※frame명 APP_NOTI_01_P. 필터팝업=6123:73397(02_POP)

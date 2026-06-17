@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>기획·디자인·개발 AX 워크플로우 설계안</title>
+<style>
+  :root{
+    --primary:#11C5A7; --primary-d:#0EA58C;
+    --g1:#999999; --g2:#666666; --g3:#444444; --g4:#1A1A1A;
+    --line:#e6e8eb; --bg:#fafbfc; --card:#ffffff;
+    --ok:#11C5A7; --build:#E8923B; --phase:#7a86d6;
+    --okbg:#e7f8f4; --buildbg:#fdf1e4; --phasebg:#eef0fb;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    color:var(--g4);background:var(--bg);line-height:1.65;font-size:15px}
+  .wrap{display:grid;grid-template-columns:240px 1fr;max-width:1180px;margin:0 auto;gap:0}
+  /* TOC */
+  nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px;border-right:1px solid var(--line);background:var(--card)}
+  nav h2{font-size:13px;letter-spacing:.04em;color:var(--g1);text-transform:uppercase;margin:0 0 12px}
+  nav a{display:block;padding:6px 10px;border-radius:8px;color:var(--g3);text-decoration:none;font-size:13.5px;margin-bottom:2px}
+  nav a:hover{background:var(--okbg);color:var(--primary-d)}
+  nav .tag{font-size:11px;color:var(--g1);margin:14px 0 6px}
+  main{padding:40px 48px 100px;min-width:0}
+  header.top{border-bottom:2px solid var(--g4);padding-bottom:20px;margin-bottom:8px}
+  header.top h1{font-size:27px;margin:0 0 6px;letter-spacing:-.01em}
+  header.top .sub{color:var(--g2);font-size:15px}
+  header.top .meta{margin-top:12px;font-size:12.5px;color:var(--g1)}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;vertical-align:middle}
+  .pill.draft{background:#fff3cd;color:#8a6d00;border:1px solid #f0e0a0}
+  section{margin:38px 0;scroll-margin-top:20px}
+  section>h2{font-size:20px;margin:0 0 4px;padding-top:8px;border-top:1px solid var(--line);padding-top:26px}
+  section>h2 .n{color:var(--primary-d);font-weight:800;margin-right:8px}
+  section>.lede{color:var(--g2);margin:6px 0 16px}
+  h3{font-size:15.5px;margin:22px 0 8px;color:var(--g4)}
+  p{margin:10px 0}
+  .callout{background:var(--okbg);border:1px solid #bfe9df;border-left:4px solid var(--primary);
+    border-radius:10px;padding:14px 16px;margin:16px 0}
+  .callout.warn{background:#fff8 ;background:#fffaf0;border-color:#f0d9b0;border-left-color:var(--build)}
+  .callout b{color:var(--primary-d)}
+  .callout.warn b{color:#b06b16}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px;background:var(--card);
+    border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f3f5f7;font-weight:700;font-size:12.5px;color:var(--g3)}
+  tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even){background:#fcfdfe}
+  .b{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .b.ok{background:var(--okbg);color:var(--primary-d)}
+  .b.build{background:var(--buildbg);color:var(--build)}
+  .b.phase{background:var(--phasebg);color:var(--phase)}
+  /* pipeline */
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:18px 0}
+  .node{flex:1 1 0;min-width:120px;background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:12px 12px;text-align:center;position:relative}
+  .node .h{font-weight:700;font-size:13.5px;margin-bottom:2px}
+  .node .s{font-size:11.5px;color:var(--g1)}
+  .arrow{display:flex;align-items:center;justify-content:center;color:var(--g1);font-size:20px;padding:0 6px}
+  .gate{background:#fffaf0;border:1px dashed var(--build);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:13px;color:#7a5a1a}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 0;font-size:12px;color:var(--g2)}
+  ul{margin:8px 0;padding-left:20px}
+  li{margin:4px 0}
+  code{background:#f0f2f4;border-radius:5px;padding:1px 6px;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:880px){.wrap{grid-template-columns:1fr}nav{display:none}main{padding:28px 20px}.grid2{grid-template-columns:1fr}}
+  footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--g1)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <h2>목차</h2>
+  <a href="#tldr">TL;DR</a>
+  <a href="#roi">ROI·오버엔지니어링 가드</a>
+  <a href="#overview">한눈에 (결정·우선순위)</a>
+  <a href="#s1">1. 리프레임</a>
+  <a href="#s2">2. 토대: 작업 매니페스트</a>
+  <a href="#s3">3. 기획 AX</a>
+  <a href="#s4">4. 디자인 AX</a>
+  <a href="#s5">5. 파이프라인</a>
+  <a href="#s6">6. 비용 가드·비-Git</a>
+  <a href="#s7">7. 라이프사이클</a>
+  <a href="#s8">8. 스택무관 서버 경계</a>
+  <a href="#s9">9. 단계별 로드맵</a>
+  <div class="tag">보완 (블라인드스팟)</div>
+  <a href="#s10">10. 신뢰·거버넌스</a>
+  <a href="#s11">11. 데이터·보안</a>
+  <a href="#s12">12. 측정·채택·자산화</a>
+  <a href="#s13">13. 기타 블라인드스팟</a>
+  <div class="tag">도구 결정</div>
+  <a href="#s14">14. Buy vs Build (Manifest)</a>
+  <a href="#s15">15. DIY — 짓기/안 짓기</a>
+  <a href="#glossary">용어집</a>
+  <div class="tag">상태 범례</div>
+  <div class="legend" style="flex-direction:column;gap:6px">
+    <span><span class="b ok">지금 적용</span></span>
+    <span><span class="b build">신규 빌드</span></span>
+    <span><span class="b phase">단계적</span></span>
+  </div>
+</nav>
+
+<main>
+<header class="top">
+  <h1>기획 · 디자인 · 개발 AX 워크플로우 <span class="pill draft">설계 초안 · 미구현</span></h1>
+  <div class="sub">Claude 기반으로 기획→디자인→개발을 하나의 루프로 잇는 아키텍처. 신규·유지보수·v2 공통.</div>
+  <div class="meta">작성 2026-06-16 · 정본 연계 <code>report/automation-loop.md</code> · <code>report/design-token-sync.md</code> · <code>registry/unit-registry.yaml</code> · <code>.claude/skills/openapi-sync</code></div>
+</header>
+
+<section id="tldr">
+  <div class="callout">
+    <b>한 줄 요약.</b> 개발(코드)은 결정적이라 OpenAPI 계약만 있으면 거의 자동화된다. <b>기획·디자인은 판단 작업이라 "생성형 자동화"가 안 나오는 게 정상</b> — 대신 <b>구조화 · 비평 · 역문서화</b> 3축으로 AX가 들어가고, 그 산출물이 곧 개발 파이프라인의 입력이 된다. 진실(SoT)은 <b>결정적 작업 매니페스트</b>에 두고, AI는 그 위의 얇은 층(게이트 초안·비평·질의)으로만 쓴다 → 정확 + 토큰 절약.
+  </div>
+</section>
+
+<section id="roi">
+  <div class="callout warn">
+    <b>ROI · 오버엔지니어링 가드 (정직).</b> 이 레포는 이미 토큰·규약을 잘 지킨다 — design-token 스캐너 베이스라인 <b>HIGH 위반 0</b>(기존 eslint·validate-nativewind 훅·코드리뷰가 이미 커버). 즉 <b>이 코드베이스 단독</b>으로는 새 자동화의 한계효용이 낮다. 가치는 <b>① 플랫폼 전반 재사용</b>(신규·덜 정돈된 레포일수록 큼)과 <b>② 실제 드리프트를 잡는 스포크</b>에 있다 — openapi-sync는 `eventCode`·deadline DTO 실드리프트를 적발했고 design-token은 0, 대비가 분명하다.
+    <br><br>
+    <b>선:</b> 지금까지(스캐너 v1 · openapi-sync · 매니페스트)는 적정. <b>이 깨끗한 단일 레포에서 자동수정·정밀 AST·Figma write-back·대시보드까지 더 파는 것은 오버엔지니어링</b> — 프로젝트 #2의 실제 마찰이 다음 깊이를 끌어당길 때 진행한다. 규칙: <b>최소 재사용 코어 → 2nd 플랫폼 검증 → 채택률·KPI로 가치 확인</b>(§12). 일반화되는 것은 스캐너가 아니라 <b>패턴(스포크) + 하네스</b>다.
+  </div>
+</section>
+
+<section id="overview">
+  <h2><span class="n">★</span>한눈에 — 결정 · 우선순위 · 직군별</h2>
+  <h3>핵심 결정 4가지</h3>
+  <ul>
+    <li><b>디자인·기획 AX는 "생성 대체"가 아니다</b> → 구조화 · 비평 · 역문서화 3축</li>
+    <li><b>진실(SoT)은 레포 작업 매니페스트</b> + 결정적 진행률, AI는 그 위 얇은 층 (정확 + 토큰 절약)</li>
+    <li><b>Buy vs Build</b>: 두뇌(생성·검증·SoT)는 짓고, 캔버스(저작 surface·실시간 협업)는 Figma/외부로</li>
+    <li><b>지금 적용 = 디자인 토큰 동기화</b>, 다음 = 매니페스트 · as-built 생성기</li>
+  </ul>
+  <h3>우선순위 (가치 vs 비용)</h3>
+  <table>
+    <tr><th style="width:50px">순위</th><th>항목</th><th>가치</th><th>비용</th><th style="width:90px">시점</th></tr>
+    <tr><td>1</td><td>디자인 토큰 동기화 적용</td><td>고</td><td>저</td><td><span class="b ok">지금</span></td></tr>
+    <tr><td>2</td><td>브리프→구조화 PRD 스킬</td><td>고</td><td>저</td><td><span class="b ok">지금</span></td></tr>
+    <tr><td>3</td><td>스펙 정합검증(OpenAPI·공통코드)</td><td>고</td><td>저~중</td><td><span class="b ok">지금</span></td></tr>
+    <tr><td>4</td><td>as-built 생성기</td><td>고 (유지보수)</td><td>중</td><td><span class="b build">다음</span></td></tr>
+    <tr><td>5</td><td>결정적 진행률 집계</td><td>중~고</td><td>중</td><td><span class="b build">다음</span></td></tr>
+    <tr><td>6</td><td>대시보드·커버리지·단일포털</td><td>고</td><td>고</td><td><span class="b phase">이후</span></td></tr>
+    <tr><td>7</td><td>비개발자 저작 surface</td><td>중</td><td>고</td><td><span class="b phase">결정지점</span></td></tr>
+    <tr><td>—</td><td>와이어프레임 캔버스·실시간 협업</td><td>저</td><td>고</td><td>안 함</td></tr>
+  </table>
+  <h3>직군별 빠른 뷰</h3>
+  <table>
+    <tr><th style="width:80px">직군</th><th>지금 본인이 쓰는 것</th><th>곧 개발팀이 주는 것</th></tr>
+    <tr><td><b>기획</b></td><td>PRD·엣지·카피 초안, 스펙 자가비평</td><td>as-built·영향분석·스펙검증·진행률 대시보드</td></tr>
+    <tr><td><b>디자인</b></td><td>핸드오프노트·a11y 셀프리뷰·상태열거</td><td>토큰 동기화(✅)·Code Connect·커버리지·비주얼 diff</td></tr>
+    <tr><td><b>개발</b></td><td>openapi-sync codegen (이미)</td><td>매니페스트 위 도구 유지 — 하네스가 곧 제품</td></tr>
+  </table>
+</section>
+
+<section id="s1">
+  <h2><span class="n">1</span>리프레임 — 왜 디자인·기획 AX가 안 떠오르나</h2>
+  <p class="lede">개발 자동화가 "거의 끝"으로 느껴지는 건 개발이 <b>결정적</b>이기 때문이다. 같은 기준으로 기획·디자인의 "버튼 누르면 기획서/시안 생성"을 찾으면 안 나온다. 그건 원래 안 된다 — 판단 비중이 최대인 영역이다(automation-loop 스포크 4).</p>
+  <p>기획·디자인의 현실적 Claude AX는 <b>생성-대체가 아니라 3가지</b>다:</p>
+  <table>
+    <tr><th style="width:120px">축</th><th>무엇</th><th>왜 중요</th></tr>
+    <tr><td><b>구조화</b></td><td>산문 기획/시안 → 기계가 검증 가능한 입력(필드·enum·문구·규칙·인수조건)</td><td>개발 파이프라인이 먹는 연료 — 없으면 codegen이 생성할 대상이 없다</td></tr>
+    <tr><td><b>비평/정합</b></td><td>신규 산출물 ↔ 기존 코드·스펙·디자인시스템 갭 검출</td><td>dev가 발견하기 전에 누락·모순을 앞단에서 차단</td></tr>
+    <tr><td><b>역문서화</b></td><td>기존 코드·OpenAPI·Figma → 현재 상태(as-built) 스펙/시안 복원</td><td>유지보수·v2의 최대 병목("지금 뭐가 돼있지?") 해소</td></tr>
+  </table>
+  <div class="callout"><b>핵심 연결.</b> "개발 거의 끝"이라 느끼는 파이프라인은 <b>입력(스펙·계약)이 있어야</b> 돈다. 즉 기획·디자인 AX는 개발과 별개가 아니라 <b>같은 루프의 앞단</b>이다.</div>
+</section>
+
+<section id="s2">
+  <h2><span class="n">2</span>토대 — 작업 매니페스트 + 결정적 진행률</h2>
+  <p class="lede">모든 AX가 얹히는 단 하나의 토대. 이미 <code>registry/unit-registry.yaml</code>이 <b>기획(Figma planning)↔디자인(Figma design)↔개발(code·api·e2e)</b>을 <code>screenCode</code> 한 키로 엮는 매니페스트다. 이걸 작업 SoT로 키운다.</p>
+
+  <h3>진행률은 "상태 입력" 없이 결정적으로 파생</h3>
+  <table>
+    <tr><th style="width:90px">단계</th><th>"완료" 판정 (AI 아님 · 결정적)</th></tr>
+    <tr><td>기획</td><td>Figma planning 노드 존재 (현재 대부분 <code>TODO</code> → 채우면 자동 집계)</td></tr>
+    <tr><td>디자인</td><td>Figma design 노드 존재 (+선택: 리뷰 플래그)</td></tr>
+    <tr><td>개발</td><td>code 경로 존재 + 테스트 통과 + OpenAPI 계약 일치 (이미 unit-audit·openapi-sync가 하는 일)</td></tr>
+  </table>
+  <p>→ 커밋·Figma를 AI가 "읽어 추정"하지 않는다. <b>파일·노드·테스트 존재 여부를 스크립트가 집계</b>(공짜·정확). AI 챗봇은 이 작은 매니페스트만 읽어 답한다.</p>
+
+  <h3>WBS 접근 비교 — 왜 매니페스트=SoT 인가</h3>
+  <table>
+    <tr><th>접근</th><th>진실 출처</th><th>비개발팀 Git</th><th>토큰/비용</th><th>드리프트</th><th>판정</th></tr>
+    <tr><td><b>A. 매니페스트=SoT + 결정적 진행률</b></td><td>레포 매니페스트</td><td>불필요</td><td>최소</td><td>단일 SoT → 없음</td><td><span class="b ok">권장</span></td></tr>
+    <tr><td>B. 기성 PM툴 + 동기화</td><td>외부 PM툴</td><td>일부 필요</td><td>중</td><td>이중 SoT → 위험</td><td>대안</td></tr>
+    <tr><td>C. AI챗봇 = WBS</td><td>AI 추정</td><td>불필요</td><td><b>최대</b></td><td>검증 불가</td><td>지양</td></tr>
+  </table>
+  <div class="callout warn"><b>흔한 함정.</b> AI를 진실의 출처로 두면(C) 매번 커밋·Figma를 AI가 추정 → 비결정적(틀려도 모름) + 토큰 폭발. AI는 <b>매니페스트 위의 읽기/초안 층</b>으로만. (권장 = A + C의 챗봇을 얇은 읽기층으로 흡수)</div>
+</section>
+
+<section id="s3">
+  <h2><span class="n">3</span>기획자 AX</h2>
+  <p class="lede">두 갈래 — ① 기획자가 <b>혼자(개발 의존 X)</b> 오늘 쓰는 것, ② 개발팀이 풀어줄 수 있는 <b>병목</b>.</p>
+
+  <h3>① 본인 업무에서 바로 (저비용 · Claude.ai만으로)</h3>
+  <table>
+    <tr><th style="width:200px">AX</th><th>효과</th></tr>
+    <tr><td>브리프 → PRD 구조 초안</td><td>러프 아이디어 → 목표·사용자·플로우·화면·필드·엣지·인수조건 골격</td></tr>
+    <tr><td>엣지/실패모드 열거</td><td>"이 플로우 뭐가 잘못될 수 있나" — 기획 누락 1순위 메우기</td></tr>
+    <tr><td>마이크로카피 + 용어검사</td><td>toast·에러·빈상태 문구 + 용어통일(참여→참가) 자가검사</td></tr>
+    <tr><td>내 스펙 자가비평</td><td>스펙 붙여넣고 "모순·모호·빠진 상태 찾아줘"</td></tr>
+    <tr><td>이해관계자 질문 생성</td><td>"이거 빌드되려면 뭘 더 확정해야 하나"</td></tr>
+    <tr><td>회의록 → 결정/액션/미결</td><td>산문 → 구조화</td></tr>
+  </table>
+
+  <h3>② 개발팀이 풀어줄 병목</h3>
+  <table>
+    <tr><th>병목 (아픈 곳)</th><th>개발팀 제공 해법</th><th style="width:110px">상태</th></tr>
+    <tr><td>"현재 뭐가 구현돼 있지?" (유지보수·v2 최대 병목)</td><td><b>as-built 스펙 생성기</b> (코드+OpenAPI→현행 동작 문서)</td><td><span class="b build">신규(고ROI)</span></td></tr>
+    <tr><td>"이 변경 어디까지 영향?"</td><td>영향분석 (unit-registry + 코드 그래프)</td><td><span class="b build">신규</span></td></tr>
+    <tr><td>"내 스펙이 서버/공통코드와 맞나?"</td><td>스펙 검증기 (매니페스트 ↔ OpenAPI·enum) 즉시 피드백</td><td><span class="b phase">일부 가능</span></td></tr>
+    <tr><td>"진행률 매번 개발한테 물어봄"</td><td>자동파생 진행률 대시보드 (읽기전용, 상태입력 0)</td><td><span class="b build">신규</span></td></tr>
+    <tr><td>"Git 모름 → 기여 못함"</td><td>비-Git 입력창 (웹폼/Figma플러그인/시트 → 매니페스트)</td><td><span class="b build">신규</span></td></tr>
+  </table>
+</section>
+
+<section id="s4">
+  <h2><span class="n">4</span>디자이너 AX</h2>
+  <p class="lede">동일하게 ① 본인 업무 ② 개발팀 해소 병목. <b>디자인시스템 동기화(토큰)는 지금 전면 적용 가능</b> 수준.</p>
+
+  <h3>① 본인 업무에서 바로 (Figma + Claude)</h3>
+  <table>
+    <tr><th style="width:200px">AX</th><th>효과</th></tr>
+    <tr><td>핸드오프 노트 자동작성</td><td>"왜 이렇게 했는지"를 시안에서 초안 생성</td></tr>
+    <tr><td>상태/변형 열거</td><td>"이 컴포넌트 빠진 상태? (hover/disabled/loading/empty/error)"</td></tr>
+    <tr><td>스크린샷 a11y·휴리스틱 셀프리뷰</td><td>대비·터치영역·라벨 — 핸드오프 전 점검</td></tr>
+    <tr><td>실제 더미카피(국문)</td><td>lorem 대신 현실 문구</td></tr>
+    <tr><td>레퍼런스 → 컴포넌트 분해</td><td>참고 스샷 → 구조화 분해</td></tr>
+    <tr><td>사고 파트너</td><td>방향 탐색·정리 (픽셀 생성 아님)</td></tr>
+  </table>
+
+  <h3>② 개발팀이 풀어줄 병목</h3>
+  <table>
+    <tr><th>병목</th><th>개발팀 제공 해법</th><th style="width:110px">상태</th></tr>
+    <tr><td>"내 시안이 토큰/컴포넌트 규격 맞나?"</td><td>디자인시스템 스캐너 (Figma MCP) + 토큰 write-back</td><td><span class="b ok">지금 적용</span></td></tr>
+    <tr><td>"핸드오프 시 개발이 토큰/컴포넌트 못 찾음"</td><td>Code Connect 매핑 (Figma→실코드) — <code>shared/ui</code>·<code>@repo/icons</code>부터</td><td><span class="b build">신규</span></td></tr>
+    <tr><td>"디자인↔코드 픽셀 왕복"</td><td>확정 Figma 노드 → 코드 생성 + 비주얼 diff</td><td><span class="b build">신규</span></td></tr>
+    <tr><td>"토큰 바꾸면 어디 영향?"</td><td>토큰 usage/impact 인덱스 (dead·영향파일)</td><td><span class="b phase">단계적</span></td></tr>
+    <tr><td>"기획/디자인/코드 중 뭐가 비었나"</td><td>커버리지 표 (screenCode 조인: 스펙↔Figma↔코드↔테스트)</td><td><span class="b build">신규</span></td></tr>
+  </table>
+  <div class="callout"><b>지금 바로.</b> 디자인 토큰 동기화(스포크 2)는 매니페스트 없이도 독립 적용 가능 — 사용자 결정: <b>전면 적용 대상</b>. 정본 <code>report/design-token-sync.md</code> · <code>.claude/knowledge/design-qa.md</code>.</div>
+</section>
+
+<section id="s5">
+  <h2><span class="n">5</span>파이프라인 — 기획→디자인→개발 한 루프</h2>
+  <p class="lede">기획·디자인은 Figma에 머무르고, 결정적 집계가 진행률을, OpenAPI 계약이 개발을 잇는다.</p>
+  <div class="flow">
+    <div class="node"><div class="h">기획 (Figma)</div><div class="s">planning 노드</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="h">디자인 (Figma)</div><div class="s">design 노드 · 토큰</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="h">작업 매니페스트</div><div class="s">SoT · screenCode 조인</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="h">[서버] OpenAPI</div><div class="s">계약 = SoT</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="h">FE 연동</div><div class="s">openapi-sync codegen</div></div>
+  </div>
+  <div class="flow">
+    <div class="node" style="background:var(--okbg);border-color:#bfe9df"><div class="h">결정적 집계</div><div class="s">Figma노드·파일·테스트·OpenAPI</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="h">읽기전용 대시보드</div><div class="s">3직군 공통 창구</div></div>
+    <div class="arrow">+</div>
+    <div class="node"><div class="h">AI 챗봇</div><div class="s">질의(얇은 읽기층)</div></div>
+  </div>
+  <div class="gate">⚙️ <b>AI는 게이트에서만 초안 생성</b>(토큰 절약): 기획요약 → 디자인 체크리스트 → [서버] OpenAPI 계약 초안 → FE 연동 코드 초안. 단계 사이는 사람 게이트.</div>
+  <p><b>자동화 천장은 1→3→2 순으로 목표:</b></p>
+  <table>
+    <tr><th style="width:60px">단계</th><th>내용</th></tr>
+    <tr><td><b>1</b> (지금 목표)</td><td>각 단계 AI 초안 + 사람 게이트</td></tr>
+    <tr><td><b>3</b></td><td>drift 검출/동기화 (openapi-sync · design-token-sync 패턴)</td></tr>
+    <tr><td><b>2</b></td><td>점진 무인화 (판단 비중 줄어드는 부분부터)</td></tr>
+  </table>
+</section>
+
+<section id="s6">
+  <h2><span class="n">6</span>비용 가드 + 비-Git 입력</h2>
+  <div class="grid2">
+    <div>
+      <h3>토큰 절약 (설계 1급 원칙)</h3>
+      <ul>
+        <li>검출·집계·커버리지·진행률 = <b>100% 결정적 스크립트</b>(공짜)</li>
+        <li>AI는 ① 게이트 초안 ② 비평 ③ 역문서화 ④ 챗봇 질의 — <b>상시 AI 금지</b></li>
+        <li>챗봇은 큰 레포가 아니라 <b>작은 매니페스트</b>만 읽음</li>
+        <li>Claude Enterprise 붙이면 게이트/온디맨드 호출에만 — 배치 상시 X</li>
+      </ul>
+    </div>
+    <div>
+      <h3>비개발팀 Git 학습 → 불필요(권장)</h3>
+      <ul>
+        <li>기획·디자인은 <b>Figma에 그대로</b> — Git 학습비용 &gt; 효용</li>
+        <li>다리(Figma→매니페스트→코드)는 <b>개발 하네스가 자동</b></li>
+        <li>그들의 창구 = <b>읽기전용 웹 대시보드</b>(Vercel 정적 배포면 저비용)</li>
+        <li>구조화 필드 직접 입력이 필요할 때만 얇은 폼/플러그인 추가</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="s7">
+  <h2><span class="n">7</span>라이프사이클 — 신규 / 유지보수 / v2</h2>
+  <table>
+    <tr><th style="width:120px">단계</th><th>가장 큰 AX</th></tr>
+    <tr><td><b>신규</b></td><td>스펙 구조화 + Figma 스캐폴딩 + 커버리지 체크 (생성 레버리지 최대)</td></tr>
+    <tr><td><b>유지보수</b></td><td>역스펙(as-built) + 영향분석 + 정합 비평 (복원·비평 레버리지)</td></tr>
+    <tr><td><b>v2</b></td><td>as-built ↔ 신규스펙 <b>diff</b> + 마이그레이션/영향 계획</td></tr>
+  </table>
+  <p><b>다른 프로젝트로 일반화되는 이유:</b> 이 패턴(매니페스트 조인 + as-built 복원 + 정합 비평)은 스택·도메인 무관. 새 레포에 <b>매니페스트 한 장 + 같은 스킬셋</b>만 얹으면 된다. + 기관 기억(과거 스펙/시안 검색)·온보딩("기능 Y 어떻게 동작?"→as-built)도 같은 토대 위 뷰.</p>
+</section>
+
+<section id="s8">
+  <h2><span class="n">8</span>스택무관 서버 경계 (OpenAPI)</h2>
+  <p class="lede">서버 스택(Spring / Vercel / Firebase) 미정이어도 설계가 흔들리지 않는 이유.</p>
+  <ul>
+    <li>계약 경계를 <b>OpenAPI</b>로 두면, 서버가 무엇이든 스펙만 내보내면 FE 파이프라인(<code>openapi-sync</code>, 이미 가동)이 그대로 소비.</li>
+    <li>현재 외부 Gateway(<code>v3/api-docs</code>)도 같은 방식으로 이미 연동 중 → 서버가 모노레포로 들어와도 <b>동일 경계</b>.</li>
+    <li>권장: 스택 결정과 무관하게 <b>contract-first</b> 유지. "실제 API 제작" 자동화 = OpenAPI 계약 초안 생성 → 서버/FE 양쪽이 그 계약을 따름.</li>
+  </ul>
+</section>
+
+<section id="s9">
+  <h2><span class="n">9</span>단계별 로드맵</h2>
+  <table>
+    <tr><th style="width:90px">시점</th><th>항목</th><th style="width:110px">상태</th></tr>
+    <tr><td><b>지금</b></td><td>디자인 토큰 동기화(스포크 2) 전면 적용 · Code Connect <code>shared/ui</code>·<code>@repo/icons</code> 매핑 착수</td><td><span class="b ok">적용 가능</span></td></tr>
+    <tr><td><b>다음</b></td><td>작업 매니페스트로 unit-registry 진화(planning 노드 채우기) + as-built 스펙 생성기(유지보수 ROI 최고)</td><td><span class="b build">신규</span></td></tr>
+    <tr><td><b>이후</b></td><td>결정적 진행률 집계 → 읽기전용 대시보드 + 커버리지 표 + 스펙 검증기 + AI 챗봇(읽기층)</td><td><span class="b phase">단계적</span></td></tr>
+    <tr><td><b>서버 합류 시</b></td><td>OpenAPI 계약 경계로 통합 — 스택 결정 후 contract-first 연동</td><td><span class="b phase">대기</span></td></tr>
+  </table>
+  <div class="callout"><b>다음 한 걸음(추천).</b> ① design-token-sync 적용(독립·즉시) ② unit-registry의 <code>planning</code> 노드를 Figma 기획 화면으로 채워 "기획↔디자인↔코드 커버리지" 한 표를 먼저 띄우기 — 토대가 생기면 대시보드·진행률·as-built가 그 위에 차례로 얹힌다.</div>
+</section>
+
+<section id="s10">
+  <h2><span class="n">10</span>신뢰 · 거버넌스 &amp; 실패 모드 <span class="b phase">성장 시</span></h2>
+  <p class="lede">AI를 끼운 워크플로우가 망하는 1순위 원인 — "AI가 자신 있게 틀린 걸 초록 체크로 아무도 안 본다." 이걸 구조로 막지 않으면 나머지가 다 무의미.</p>
+  <div class="callout warn"><b>범위 주의 (소규모 팀).</b> §10~13(RACI·provenance·KPI 대시보드·데이터 거버넌스)은 <b>사용량/팀이 커질 때</b> 도입 항목 — 지금 1~2명 규모에선 조기다. 현 단계 필수는 ① 데이터·보안(Enterprise 도입 시) ② 결정적 우선·되돌림 가능뿐. 정직한 가치순위는 §ROI.</div>
+  <table>
+    <tr><th style="width:160px">장치</th><th>내용</th></tr>
+    <tr><td><b>출처표시(provenance)</b></td><td>모든 AI 산출물(스펙 섹션·카피·코드·시안노트)에 <b>"AI 초안 / 사람 검증됨"</b> 태그. 검증 전엔 "신뢰" 상태 아님 — 매니페스트에 검증 플래그.</td></tr>
+    <tr><td><b>휴먼 사인오프 게이트</b></td><td>단계 전환 시 사람 승인 필수. AI 초안이 <b>조용히 진실이 되는 것</b> 차단.</td></tr>
+    <tr><td><b>결정적 우선</b></td><td>1차 검출은 스크립트/tsc(공짜·정확), AI는 해석·수정만. (automation-loop §불변 재강조)</td></tr>
+    <tr><td><b>되돌림 가능</b></td><td>AI 자동수정·스펙편집은 diff·버전관리로 revert 가능. 모호하면 게이트.</td></tr>
+    <tr><td><b>RACI(소유 명확)</b></td><td>매니페스트=개발리드 · 스펙 게이트 승인=기획리드 · 토큰/디자인시스템=디자인리드. 누가 승인·소유하는지 명시.</td></tr>
+  </table>
+</section>
+
+<section id="s11">
+  <h2><span class="n">11</span>데이터 · 보안 거버넌스</h2>
+  <p class="lede">Claude Enterprise를 붙이려면 반드시 먼저 정해야 하는 것 — 비용만큼 데이터 경계가 중요하다.</p>
+  <table>
+    <tr><th style="width:160px">항목</th><th>내용</th></tr>
+    <tr><td><b>데이터 경계</b></td><td>무엇이 모델로 가나(스펙·Figma·server-docs·코드). <b>고객 PII·민감정보는 프롬프트에서 마스킹/제외</b> 규칙. (이 레포에 이미 PII 마스킹 개념 존재 — 정책 재사용)</td></tr>
+    <tr><td><b>Enterprise 선택 이유</b></td><td>조직 데이터 경계·학습 미사용 → 사내 도입엔 Enterprise가 맞음. 단 <b>토큰 비용 가드(§6)와 병행</b> — 상시 호출 금지로 지출 통제.</td></tr>
+    <tr><td><b>프롬프트 인젝션</b></td><td>Figma 텍스트·외부 문서를 AI가 읽을 때 그 안의 지시문에 휘둘릴 수 있음 → 외부 콘텐츠는 <b>데이터로만 취급</b>(지시 아님) + 출력 검증.</td></tr>
+    <tr><td><b>시크릿 위생</b></td><td>매니페스트·문서·프롬프트에 토큰/키 유입 금지(이미 <code>.env.local</code> gitignore — 동일 원칙 확장).</td></tr>
+  </table>
+</section>
+
+<section id="s12">
+  <h2><span class="n">12</span>측정 · 채택 · 자산화</h2>
+  <div class="grid2">
+    <div>
+      <h3>성공지표(KPI) — 없으면 튜닝 불가</h3>
+      <ul>
+        <li>화면당 <b>리드타임</b>(기획→배포)</li>
+        <li>스펙→개발 <b>재작업/결함률</b></li>
+        <li><b>as-built 생성 시간</b>(유지보수 체감)</li>
+        <li><b>커버리지 %</b>(기획/디자인/코드 결손)</li>
+        <li>기능당 <b>토큰 비용</b>(지출 추적)</li>
+      </ul>
+    </div>
+    <div>
+      <h3>채택(변경관리) — 도구는 미채택으로 죽는다</h3>
+      <ul>
+        <li>한 스쿼드/한 기능 <b>파일럿</b> → 가치 확인 후 확산(강제 X)</li>
+        <li>직군별 <b>템플릿</b>화 + "AX 챔피언"</li>
+        <li>design-token-diff 교훈: <b>독립적이라 쓸모 있을 때만</b> 도입</li>
+      </ul>
+    </div>
+  </div>
+  <h3>프롬프트·스킬 자산화 (= 다른 프로젝트 일반화의 열쇠)</h3>
+  <p>AX use-case별 프롬프트/스킬/템플릿을 <b>버전관리된 공용 라이브러리</b>로 둔다("하네스가 곧 제품"). 각자 프롬프트 재발명 방지 + <b>새 레포에 그대로 이식</b> → 신규/v2/타 프로젝트로 확산. 이 레포의 <code>.claude/skills</code>·<code>.claude/knowledge</code>가 이미 그 형태 — 그걸 조직 표준 스킬셋으로 키운다.</p>
+</section>
+
+<section id="s13">
+  <h2><span class="n">13</span>기타 블라인드스팟</h2>
+  <table>
+    <tr><th style="width:180px">항목</th><th>내용</th></tr>
+    <tr><td><b>a11y·i18n 1급 시민</b></td><td>디자인 게이트=a11y 자동리뷰, 스펙 게이트=문구 카탈로그(i18n). repo <code>shared/messages/ko.ts</code>가 출발점.</td></tr>
+    <tr><td><b>의사결정 로그</b></td><td>회의/Slack 결정을 <b>화면 단위로 캡처 → 매니페스트 연결</b>("왜 이렇게 됐나" 기억 — 온보딩·v2에 결정적).</td></tr>
+    <tr><td><b>시각 회귀(visual diff)</b></td><td>구현 스샷 ↔ Figma diff — 기능 e2e 너머 <b>픽셀 일치</b> 자동 검사.</td></tr>
+    <tr><td><b>단일 화면 진실 포털</b></td><td>화면별 [스펙+Figma+코드+테스트+결정+진행률] 한 페이지 = 3직군 공통 단일 창구(대시보드의 본모습).</td></tr>
+    <tr><td><b>온콜·인시던트 AX</b></td><td>장애 → AI가 로그+코드 읽어 <b>근본원인 초안 + as-built 맥락</b> 제공(유지보수 연장).</td></tr>
+    <tr><td><b>AX 자체 품질(eval)</b></td><td>AI 산출물 품질이 시간이 지나며 흔들리지 않게 <b>골든 예시/평가셋</b>으로 회귀 감시(메타 품질).</td></tr>
+  </table>
+</section>
+
+<section id="s14">
+  <h2><span class="n">14</span>도구 후보 — Buy vs Build (Manifest / manyfast.io)</h2>
+  <p class="lede">용어 정리: <b>매니페스트(개념)</b> = 레포 안 구조화 SoT 파일(<code>unit-registry.yaml</code>). <b>Manifest(제품, manyfast.io)</b> = AI 제품기획 SaaS. 둘은 다른 것이지만, 제품은 본 문서 "기획 AX"의 <b>구조화·생성 레이어를 그대로 구현</b>한다. (아래는 공개 사이트 기준 평가.)</p>
+
+  <h3>manyfast.io 가 실제 하는 일</h3>
+  <p>요구사항 → PRD·기능명세·유저플로우·와이어프레임을 한 캔버스에서 AI 생성. + AI 챗봇 문서 다듬기 · <b>Claude Code/Cursor MCP 연동</b> · Markdown/Excel/이미지 내보내기 · 진행률 % · 실시간 협업 · 역할권한. 구독: Starter 무료 / Pro $20 / Elite $80.</p>
+
+  <h3>기획 AX 커버리지</h3>
+  <table>
+    <tr><th>본 문서의 기획 AX</th><th>manyfast.io 대응</th></tr>
+    <tr><td>스펙 구조화 (브리프→PRD·필드·플로우)</td><td><span class="b ok">충족</span> 핵심 기능</td></tr>
+    <tr><td>Figma 스캐폴딩 / 와이어프레임</td><td><span class="b phase">부분</span> 자체 와이어프레임 — Figma와 겹침</td></tr>
+    <tr><td>AI 챗봇 (읽기/초안 층)</td><td><span class="b ok">충족</span></td></tr>
+    <tr><td>개발 파이프라인 다리</td><td><span class="b ok">충족</span> MCP로 Claude Code 연동</td></tr>
+    <tr><td>진행률</td><td><span class="b phase">부분</span> 가벼운 %</td></tr>
+    <tr><td>정합 비평 (OpenAPI·공통코드 enum 검증)</td><td><span class="b build">미충족</span> 제품이 안 함 → 하네스 소유</td></tr>
+    <tr><td>역문서화 (as-built) · 커버리지 표</td><td><span class="b build">미충족</span> → 하네스 소유</td></tr>
+  </table>
+
+  <h3>Buy vs Build 분담</h3>
+  <table>
+    <tr><th>레이어</th><th>결정</th><th>이유</th></tr>
+    <tr><td>기획 구조화·PRD·유저플로우·챗봇</td><td><span class="b ok">Buy (Manifest)</span></td><td>성숙·빌드 절약. 기획자 진입장벽 낮음</td></tr>
+    <tr><td>와이어프레임</td><td><span class="b phase">택1</span></td><td>Figma와 충돌 → <b>디자인 SoT 하나만</b></td></tr>
+    <tr><td>작업 SoT(매니페스트)·진행률 집계</td><td><span class="b build">Build (소유)</span></td><td>결정적·단일 SoT라야 드리프트 0</td></tr>
+    <tr><td>정합검증(OpenAPI/공통코드)·커버리지·as-built</td><td><span class="b build">Build (소유)</span></td><td>제품이 안 함 + 너의 계약과 결합</td></tr>
+    <tr><td>개발 연동(codegen)</td><td><span class="b ok">이미 보유</span></td><td>openapi-sync 가동 중</td></tr>
+  </table>
+
+  <h3>반드시 따질 것</h3>
+  <table>
+    <tr><th style="width:160px">항목</th><th>이슈</th></tr>
+    <tr><td><b>이중 SoT / 드리프트</b></td><td>Manifest를 *진실*로 두면 레포와 어긋남(§2 B안 함정). → 레포 매니페스트/OpenAPI를 SoT로, Manifest 출력은 <b>입력으로만</b> 흡수</td></tr>
+    <tr><td><b>결정적 검증은 내 몫</b></td><td>제품은 사람용 PRD엔 강하나, enum·계약 정합·커버리지·as-built는 하네스가 소유</td></tr>
+    <tr><td><b>데이터·보안 (§11)</b></td><td>3rd-party SaaS에 기획·스펙 업로드 = Claude Enterprise 조직경계와 다른 <b>외부 경계</b>. 민감 스펙이면 검토 필수</td></tr>
+    <tr><td><b>디자인 SoT 충돌</b></td><td>Figma 선택과 와이어프레임 중복 → 하나로 정리</td></tr>
+    <tr><td><b>비용·락인</b></td><td>구독제·자체 캔버스 → 이탈비용 고려</td></tr>
+  </table>
+
+  <div class="callout"><b>권장.</b> 기획 <b>구조화·PRD·챗봇 front-end는 Manifest로 사고(빌드 절약)</b>, <b>SoT·정합검증·진행률·개발연동은 레포 하네스가 소유</b>. 도입 전 평가 3가지: ① Manifest 출력(MCP/Markdown)이 파이프라인에 깨끗이 흘러드나 ② 데이터 경계 OK인가 ③ Figma vs 와이어프레임 디자인 SoT 정리. — 즉 <b>경쟁이 아니라 역할 분담</b>: 제품=기획 입력 생성, 하네스=진실·검증·연동.</div>
+</section>
+
+<section id="s15">
+  <h2><span class="n">15</span>DIY — Claude로 자체 구현 (무엇을 짓고 무엇을 안 짓나)</h2>
+  <p class="lede">방향은 자체 구현(Claude)이 맞다. 단 "Manifest를 통째로 다시 만든다"가 아니라 <b>두뇌(생성·검증·SoT)는 짓고, 캔버스(저작 surface·실시간 협업)는 안 짓는다.</b> 그게 build-vs-buy의 진짜 함정.</p>
+
+  <h3>Manifest 기능별 자체구현 판단</h3>
+  <table>
+    <tr><th>Manifest 기능</th><th style="width:120px">자체구현 비용</th><th>결정</th></tr>
+    <tr><td>PRD·스펙 구조화 생성</td><td><span class="b ok">낮음</span> Claude 스킬 1개</td><td>✅ <b>짓기</b> — 출력이 네 SoT로 직결</td></tr>
+    <tr><td>기능명세·유저플로우</td><td><span class="b ok">낮음</span></td><td>✅ 짓기</td></tr>
+    <tr><td>AI 챗봇(문서 다듬기)</td><td><span class="b ok">낮음</span> = 그냥 Claude</td><td>✅ 짓기 (매니페스트 위 읽기/초안 층)</td></tr>
+    <tr><td>진행률 %</td><td><span class="b ok">낮음</span> 결정적 집계</td><td>✅ 짓기 — <b>그들보다 정확</b>(추정 아님)</td></tr>
+    <tr><td>내보내기(MD/Excel)</td><td><span class="b ok">낮음</span></td><td>✅ 필요시</td></tr>
+    <tr><td>Claude MCP 연동</td><td><span class="b ok">이미 보유</span></td><td>✅ 보유</td></tr>
+    <tr><td>와이어프레임 캔버스</td><td><span class="b build">높음</span> + Figma 중복</td><td>❌ Figma + <code>figma-generate-design</code></td></tr>
+    <tr><td>실시간 협업 편집</td><td><span class="b build">매우 높음</span> CRDT/충돌해결</td><td>❌ 안 짓기 (Figma/Docs)</td></tr>
+    <tr><td>비개발자 저작 surface</td><td><span class="b phase">중</span> 웹폼/대시보드</td><td>△ <b>진짜 결정지점</b> ↓</td></tr>
+  </table>
+
+  <h3>핵심 통찰 — 비싼 건 AI가 아니다</h3>
+  <p>싼 부분 = <b>AI(토큰·프롬프트·스킬)</b>. 비싼 부분 = <b>비개발자가 만지는 surface</b>(캔버스 에디터·실시간 협업·UI). Manifest가 구독료로 파는 게 바로 그 surface다. 그래서 진짜 질문은 "AI 자체화?"(당연 yes)가 아니라 <b>"기획자용 저작 화면이 따로 필요한가?"</b>:</p>
+  <ul>
+    <li><b>Figma(기획 SoT) + 얇은 대시보드로 충분</b> → 자체구현 <b>명백 우위</b>. surface 거의 안 지어도 됨.</li>
+    <li><b>풍부한 PRD 캔버스가 꼭 필요</b> → 그 surface만 Notion/Manifest로 사고, 생성·검증·SoT는 자체.</li>
+  </ul>
+
+  <h3>왜 자체구현이 이 상황에 유리한가</h3>
+  <table>
+    <tr><th style="width:170px">제약</th><th>자체구현 효과</th></tr>
+    <tr><td>비용 중요</td><td>구독(시트당) → <b>온디맨드 토큰</b>(§6 가드로 통제). 규모 커질수록 유리</td></tr>
+    <tr><td>Enterprise 검토 중</td><td>데이터가 <b>네 조직 경계 안</b>(§11) — 3rd-party 업로드 없음</td></tr>
+    <tr><td>타 프로젝트 일반화</td><td>벤더 락인 X, <code>.claude/skills</code> 자산으로 새 레포 이식</td></tr>
+    <tr><td>자체 WBS에 기능 추가</td><td>생성·진행률·챗봇이 <b>WBS와 한 SoT</b> = 드리프트 0</td></tr>
+  </table>
+
+  <h3>권장 순서</h3>
+  <table>
+    <tr><th style="width:130px">시점</th><th>내용</th></tr>
+    <tr><td><b>지금 짓기</b></td><td>① 브리프→구조화 PRD 스킬 ② 스펙 정합검증(OpenAPI·공통코드 enum) ③ as-built 생성기 ④ 결정적 진행률 집계. 전부 <code>.claude/skills</code> + 매니페스트 위. (buy/build 무관하게 어차피 필요)</td></tr>
+    <tr><td><b>절대 안 짓기</b></td><td>와이어프레임 캔버스 · 실시간 협업 에디터 (Figma·Docs 대체, YAGNI)</td></tr>
+    <tr><td><b>나중 결정</b></td><td>비개발자 저작 surface — Figma+대시보드로 충분한지 파일럿 후. 그때만 buy 검토</td></tr>
+  </table>
+  <div class="callout"><b>한 줄.</b> 두뇌(생성·검증·SoT)는 짓고, 캔버스(저작 surface·실시간협업)는 짓지 마라. Manifest를 "대체"하는 게 아니라 <b>네 파이프라인에 맞게 더 싸고 깊게 통합</b>하는 것.</div>
+</section>
+
+<section id="glossary">
+  <h2><span class="n">📖</span>용어집</h2>
+  <table>
+    <tr><th style="width:210px">용어</th><th>뜻</th></tr>
+    <tr><td>매니페스트 (manifest, 개념)</td><td>레포 안 구조화 SoT 파일 (예: <code>unit-registry.yaml</code>)</td></tr>
+    <tr><td>Manifest (manyfast.io)</td><td>AI 제품기획 SaaS 제품 — 동음이의 (§14)</td></tr>
+    <tr><td>SoT (Source of Truth)</td><td>단일 진실 출처</td></tr>
+    <tr><td>AX (AI Experience)</td><td>AI를 업무에 녹인 경험·전환</td></tr>
+    <tr><td>스포크 (spoke)</td><td>자동화 루프의 변경종류별 어댑터 (API·토큰·기획·기능)</td></tr>
+    <tr><td>as-built</td><td>현재 코드/Figma에서 복원한 "지금 동작" 스펙</td></tr>
+    <tr><td>codegen</td><td>OpenAPI → 타입/코드 자동 생성</td></tr>
+    <tr><td>Code Connect</td><td>Figma 컴포넌트 ↔ 코드 컴포넌트 매핑</td></tr>
+    <tr><td>screenCode</td><td>화면 식별 조인키 (예: <code>WEB_EM_0101_P</code>)</td></tr>
+    <tr><td>결정적 (deterministic)</td><td>AI 추정이 아니라 스크립트·tsc로 확정</td></tr>
+  </table>
+</section>
+
+<footer>
+  설계 초안 (미구현) · 이 문서는 방향 합의용이며 구현은 별도 승인 후. 정본 연계: <code>report/automation-loop.md</code>, <code>report/design-token-sync.md</code>, <code>.claude/knowledge/design-qa.md</code>, <code>registry/unit-registry.yaml</code>.
+</footer>
+</main>
+</div>
+</body>
+</html>

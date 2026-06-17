@@ -1,0 +1,19 @@
+/**
+ * Design tokens exported as CSS Custom Properties (:root).
+ */
+:root {
+  /* Base colors */
+  --color-white: #ffffff;
+  --color-black: #1a1a1a;
+  --color-gray-4: #444444;
+  --color-gray-6: #666666;
+  --color-gray-9: #999999;
+  --color-gray-d: #dddddd;
+  --color-gray-e: #eeeeee;
+  /* Brand */
+  --color-primary: #11c5a7;
+  --color-primary-10: #effaf9;
+  --color-primary-50: #87E1D2;
+  /* Background */
+  --color-bg: #f6f8f9;
+}

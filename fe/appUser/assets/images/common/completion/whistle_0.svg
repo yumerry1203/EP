@@ -1,0 +1,17 @@
+<svg width="140" height="94" viewBox="0 0 140 94" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="140" height="94" fill="white"/>
+<rect x="21" y="43" width="8" height="8" rx="4" fill="#E9E9E9"/>
+<rect x="5" y="43" width="8" height="8" rx="4" fill="#E9E9E9"/>
+<rect x="111" y="43" width="8" height="8" rx="4" fill="#E9E9E9"/>
+<rect x="127" y="43" width="8" height="8" rx="4" fill="#E9E9E9"/>
+<path d="M84.1427 79.8565C102.289 72.0453 110.667 51.0027 102.856 32.8565C95.0446 14.7104 74.0019 6.33222 55.8558 14.1434C37.7096 21.9547 29.3315 42.9973 37.1427 61.1434C44.9539 79.2896 65.9965 87.6677 84.1427 79.8565Z" fill="url(#paint0_linear_7330_737719)"/>
+<circle cx="56" cy="43" r="3" fill="#222222"/>
+<circle cx="84" cy="43" r="3" fill="#222222"/>
+<ellipse cx="70.4355" cy="56" rx="4" ry="6" fill="#DA6D6D"/>
+<defs>
+<linearGradient id="paint0_linear_7330_737719" x1="74.2364" y1="18.2884" x2="67.8486" y2="82.1658" gradientUnits="userSpaceOnUse">
+<stop offset="0.173077" stop-color="#FFC953"/>
+<stop offset="1" stop-color="#FFDF98"/>
+</linearGradient>
+</defs>
+</svg>

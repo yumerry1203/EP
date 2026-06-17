@@ -1,0 +1,15 @@
+# 구조화 기획 스펙 — 일정 등록/수정 WEB_EM_030102_POP (검수 exact-copy 고정 = 회귀가드)
+screenCode: WEB_EM_030102_POP
+unit: 일정관리
+code: features/event/schedule
+fields:
+  - title           # 일정 제목
+  - scheduleType    # 일정 유형(이동/비이동)
+  - place           # 장소(비이동)
+  - departure       # 출발지(이동)
+  - operatorNotice  # 운영자 공지
+  - scheduleNotice  # 일정 공지
+copy:
+  - "입력하신 내용이 저장되지 않습니다"   # 미저장 종료 confirm (MSG.schedule.discardUnsavedConfirm)
+rules:
+  - { desc: "종료>시작 시간 검증", grep: "종료 시간은 시작 시간보다 늦어야" }

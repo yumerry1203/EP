@@ -1,0 +1,330 @@
+# webAdmin 피처 유닛 좌표 격자 (SSOT)
+# ---------------------------------------------------------------------------
+# 이 파일은 "좌표(식별자)"만 담는다. 코드에서 derive 되는 사실(엔드포인트 목록·응답
+# 필드·entity 훅·리네임 의심)은 저장하지 않는다.
+#
+# 스키마 (유닛 1개):
+#   <유닛키(한글 메뉴명)>:
+#     route:      URL (없으면 모달/팝업 → 상위 route + 비고)
+#     code:       features/<domain>/<unit> 폴더 (도메인 루트 assembly = features/<domain>/<Comp>)
+#     api:        [모듈]  ← @repo/api/<module> 단위만. 엔드포인트는 감사 때 derive
+#     e2e:        Playwright 스펙 파일 (있으면) — /unit-e2e 가 실행
+#     figma:      { planning: <nodeId|TODO|none>, design: <nodeId|TODO|none> }  # 유닛 대표 캔버스. fileKey 는 registry/figma-files.json
+#   값 상태: <실제값>=부착완료 · TODO=있어야 하나 미부착(채울 수 있음: 부착·작성·외부입력 대기) · none=확정 부재(이 SoT 에 화면 없음 — 추측 부착 금지, 백로그 아님)
+#     views:      (선택) 유닛의 QA 대상 UI surface — 하위페이지·모달·팝업. 각 = Figma screenCode 캔버스 1개
+#       - { name, kind: page|modal|popup, screenCode, code?: <전용 파일>, planning, design }
+#
+# 경계:
+#   - 자기 route + 자기 code 폴더(sub-feature) → 별도 유닛.  route 없이 유닛 안에서 뜨면 → views 항목.
+#   - 도메인 루트 모달(cross-sub-feature, features/<domain>/ 직속) → 도메인 아래 별도 유닛(code 가 루트경로).
+#   - 도메인 2개 이상 횡단 → features/process/<name>/ → process 유닛.
+#
+# 정본 참조(복제 금지): 필드/계약=scripts/output/api-openapi-verify.md + .claude/knowledge/api.md
+#                       컨벤션/구현룰=webAdmin/docs/ARCHITECTURE.md  역할스코프=webAdmin/CLAUDE.md
+# node-id 표기: 콜론형(9313:141777)으로 통일 저장. URL 대시형은 변환해 넣는다.
+#
+# ★ node-id 부착 정책 (2026-06-16):
+#   - 신규 화면 = **개발 시 개발자가 보고 있는 Figma 프레임의 design·planning node-id 를 직접 부착**
+#     (route·code 적듯이 dev 시점에 1줄). 이후 `/unit-audit <키>` 로 검출·검증·1:1 자동.
+#   - **역추론 매칭 금지**: 기존 design 파일은 frame명(screenCode)이 실제 내용과 어긋나(스크램블)
+#     screenCode/frame명을 신뢰한 자동 매칭이 오매핑을 양산함(객실·교통·구성원이동/보기 사례).
+#     좌표 의심 시 `get_screenshot` 으로 **내용(content)으로 확정** — 라벨 신뢰 금지.
+# ===========================================================================
+
+meta:
+  # fileKey 정본: registry/figma-files.json (design · planning — 둘 다 단일 파일). 여긴 캔버스 node-id(기획↔디자인 1:1)만.
+  # WEB_EM screenCode 앞 2자리 = 도메인 범례 (사람용 메모, 정본 아님 — 화면 매칭은 node-id·스크린샷으로)
+  screenCodeDomains: { "01": 행사목록, "03": 일정/옵션일정, "04": 구성원/단체복, "05": 객실, "06": 교통 }
+  # TODO vs none 분류 (2026-06-16 web 233-14247 + app 460-32845 라이브 교차확인 — 빈칸 아님, 전부 설명됨):
+  #  → (a)(c) 는 채울 게 없어 **none** 으로 확정(census 에서 백로그 제외), (b) 는 기획 backlog 라 **TODO** 유지.
+  #  (a) app-side=none(앱 기획/디자인 소유, 웹 미소유 정상): 회사선택 거절/수락(APP_LOGIN_03*·APP_INV) · SMS 참가자 랜딩(APP_INV, 웹 thin bridge)
+  #  (b) 기획 문서 갭=TODO(웹 화면인데 기획 미작성, 코드는 구현): 비번재설정 WEB_LOGIN_020201_P · 신청완료 WEB_SU_0204_T(내용=0203_P) · 이름수정 WEB_EM_040101_POP · 회사선택(초대조직) WEB_LOGIN_0102_P · 초대메일폼
+  #  (c) infra/no-screen=none(전용 화면 없음): 공지·대표관리자위임 · 참가상태/행사권한/단체복 변경(셀렉트, design 만 변형) · 조직삭제 design · 약관재동의 design · 마스킹 views
+  #  남은 TODO(액션 가능): e2e 스펙 미작성(백엔드 기동 필요) · (b) 기획 backlog. app design 전체 TODO = app design fileKey 미제공(URL 받으면 채움).
+  # ※ planning 매칭은 screenCode 정확매칭 말고 prefix+한글명 병행 + 라이브 재페치로 검증.
+
+# ===========================================================================
+# 행사관리 (event)  —  routes: /_authenticated/event/*
+# ===========================================================================
+행사관리:
+
+  행사선택(공통):                      # 도메인 루트 assembly — cross-sub-feature 공통 모달
+    route: (공통 — event 전 하위 진입 시 행사 선택; company/group event-scoped 초대도 사용)
+    code: features/event/SelectEvent
+    api: [event]
+    e2e: domain-pages.spec.ts       # 행사 하위 페이지 진입 시 SelectEvent 모달 렌더 커버
+    figma: { planning: TODO, design: "2558:27171" }   # 행사 선택 팝업(SelectEvent 모달, 초기·검색·선택 3상태 1프레임)
+    views:
+      - { name: 행사선택(선택전), kind: page, screenCode: WEB_EM_030101_P, planning: "5120:40581", design: "2541:20206" }   # 일정관리 행사 미선택 빈상태("행사를 선택해주세요")
+      - { name: 행사선택(선택후), kind: page, screenCode: WEB_EM_0401_P, planning: "7491:40177", design: "3467:18790" }   # 구성원 인원관리 행사 선택 후 채워진 상태
+
+  행사목록:
+    route: /event/list
+    code: features/event/event-list
+    api: [event]
+    e2e: api-full-lifecycle.spec.ts   # role-screen-tour 도 진입 커버
+    figma: { planning: "3574:57447", design: "2774:28105" }   # WEB_EM_0101_P. 컨테이너=20:20857
+    views:
+      - { name: 행사등록/수정, kind: popup, screenCode: WEB_EM_010201_POP, planning: "4574:48693", design: "10734:154890", code: event-list/form/EventCreateEditPopup }
+      - { name: 행사삭제/확인, kind: popup, screenCode: WEB_EM_0103_POP, planning: "4574:48590", design: "2774:27678" }
+
+  일정관리:
+    route: /event/schedule/list
+    code: features/event/schedule
+    api: [schedule, event-option-schedule]
+    e2e: ui-event-schedule.spec.ts
+    figma: { planning: "5120:40581", design: "2558:34500" }   # WEB_EM_030101_P
+    views:
+      - { name: 일정등록/수정, kind: popup, screenCode: WEB_EM_030102_POP, planning: "5120:39894", design: "2662:12063", code: schedule/form/ScheduleFormModal }
+      - { name: 옵션일정세트등록/수정/공유잠금, kind: popup, screenCode: WEB_EM_030107_POP, planning: "5120:43916", design: "2699:22914", code: schedule/option-schedule/OptionScheduleSetModal }   # 2699:22914=등록/수정/공유잠금(내용확정). 세트 수정 변형=9313:141777(사용자)
+      - { name: 옵션일정아이템(추가/수정), kind: popup, screenCode: WEB_EM_030106_POP, planning: "5120:40267", design: "9175:114806", code: "schedule/option-schedule/{AddOptionScheduleModal,EditOptionScheduleItemModal}" }   # design 확정(사용자 제공: 옵션 일정 추가/수정 모달 — 기본/장소체크/수정 변형). 구 2558:9237=행사선택(오매핑)
+      - { name: 옵션일정아이템(U), kind: popup, screenCode: WEB_EM_030106_U, planning: "5120:40267", design: "10696:152929" }   # design 확정(사용자: 옵션 일정 아이템 수정 팝업). 추가=9175:114806. 구 2699:31634=일정관리(오매핑)
+      - { name: 옵션일정세트삭제/상태, kind: popup, screenCode: WEB_EM_030108_POP, planning: "5120:38622", design: none }   # 확정부재(사용자 확인): 삭제는 alert 처리, 전용 디자인 시안 없음(기획엔 존재). 구 2699:32585=참가자등록듀얼(오매핑)
+      - { name: 옵션세트접수대상자(등록/개별), kind: popup, screenCode: WEB_EM_03010901_POP1, planning: "5120:43385", design: "9083:149304", code: schedule/option-schedule/OptionScheduleItemParticipantModal }
+      - { name: 옵션세트접수대상자(일괄), kind: popup, screenCode: WEB_EM_03010901_POP, planning: "5120:43385", design: "9095:150379" }
+      - { name: 옵션접수대상자정보, kind: popup, screenCode: WEB_EM_03010701_POP4, planning: "5120:43791", design: "9393:141797" }   # planning=WEB_EM_03010701_P. design 내용확정(2026-06-16 1:1: 옵션 세트 접수대상자 정보 듀얼패널). 구 9199:125656=오매핑
+      - { name: 미응답자자동배정, kind: popup, screenCode: WEB_EM_03010305_POP, planning: "5120:38918", design: "9199:125656", code: schedule/option-schedule/NonResponderAutoAssignModal }   # design 내용확정(미응답자 자동배정 1~4순위). 구 9056:145444=오매핑
+      - { name: 접수대상자정보, kind: popup, screenCode: WEB_EM_030110_POP5, planning: "5120:42719", design: "9056:145444", code: schedule/participant/ParticipantInfoModal }   # design 내용확정(참가자 정보 전체목록). 구 9393:141797=오매핑
+      - { name: 일반일정참가자등록, kind: popup, screenCode: WEB_EM_03010301_POP, planning: "5120:39501", design: "2699:30109" }
+      - { name: 공지(일반/관리자/공개), kind: modal, screenCode: none, planning: none, design: none, code: "schedule/notice/{Notice,AdminNotice,PublicNotice}Modal" }   # 확정부재: Figma 전용 프레임 없음(일정폼 운영자/일정공지 필드 + 알림톡 대체). 코드만 구현(🟡 doc-gap)
+
+  구성원관리:
+    route: /event/member/list
+    code: features/event/member
+    api: [event-participant]          # event/uniform/admin/* 도 이 모듈에 거주 (감사 우선 검증 큐 참조)
+    e2e: ui-event-member.spec.ts
+    figma: { planning: "7491:40177", design: "3541:13093" }   # WEB_EM_0401_P (1:1 자가검증 확인: 구성원 인원관리 화면, 행사 미선택 빈상태 포함)
+    views:
+      - { name: 참가자초대(개별), kind: popup, screenCode: WEB_EM_040201_POP, planning: "7491:41342", design: "9618:146233", code: member/invite/ParticipantInviteModal }   # 1:1 자가검증: 참가자 초대 모달(개별/일괄 탭 공유, 캡처는 일괄 탭)
+      - { name: 참가자초대(일괄), kind: popup, screenCode: WEB_EM_040202_POP, planning: "7491:41466", design: "3424:65868" }
+      - { name: 미가입자확인, kind: popup, screenCode: WEB_EM_040205_POP, planning: "7491:40906", design: "14443:37203", code: member/unsigned/UnsignedParticipantModal }   # planning="미가입자 확인 팝업"(한글명)
+      - { name: 단체복설정, kind: popup, screenCode: WEB_EM_040404_POP, planning: "7491:40501", design: "3541:36519" }
+      - { name: 이름수정, kind: popup, screenCode: WEB_EM_040101_POP, planning: TODO, design: "3541:29971" }
+      - { name: 참가상태변경(셀렉트/팝업), kind: popup, screenCode: none, planning: none, design: "3541:30046" }   # design 내용확정(2026-06-16 1:1: 참가상태 변경 확인/알림 다이얼로그). screenCode/planning 전용화면 없음
+      - { name: 행사권한변경(셀렉트/팝업), kind: popup, screenCode: none, planning: none, design: "3541:33733" }   # design 내용확정(행사권한 변경 확인/알림 다이얼로그). 〃
+      - { name: 단체복변경(셀렉트/팝업), kind: popup, screenCode: none, planning: none, design: "3541:34641" }   # design 내용확정(단체복 사이즈 변경 확인/알림 다이얼로그). 〃
+
+  객실관리:
+    route: /event/room/list
+    code: features/event/room
+    api: [event-room]
+    e2e: domain-pages.spec.ts  # "객실 관리 페이지가 정상 로드된다" 테스트 보유
+    figma: { planning: "4574:52886", design: "8545:18687" }   # WEB_EM_0501_P
+    views:
+      - { name: 객실등록, kind: popup, screenCode: WEB_EM_0505_POP, planning: "4574:53535", design: "8671:46010", code: room/excel-register/RoomInfoRegisterModal }   # 객실 정보 등록 엑셀 입력폼(결과=8671:46115). 구8671:45942는 배정 confirm(오매핑)
+      - { name: 객실정보불러오기, kind: popup, screenCode: WEB_EM_0503_POP, planning: "4574:52516", design: "8574:74477", code: room/info-load/RoomInfoLoadModal }   # "등록된 객실 정보 불러오기"(일정별 객실수·미배정인원·가져오기)
+      - { name: 객실수동배정, kind: popup, screenCode: WEB_EM_050202_POP, planning: "5231:39268", design: "8712:24469", code: room/manual-assign/ManualRoomAssignmentModal }   # 객실 수동 배정 dual-panel(인원↔잔여객실)
+      - { name: 객실자동배정, kind: popup, screenCode: WEB_EM_0504_POP, planning: "5231:38652", design: "8712:24437" }
+
+  교통편관리:
+    route: /event/transport/list
+    code: features/event/transport
+    api: [event-transport]
+    e2e: ui-event-transport.spec.ts
+    figma: { planning: "5120:48683", design: "6956:38036" }   # WEB_EM_0601_P
+    views:
+      - { name: 교통수단등록/수정, kind: popup, screenCode: WEB_EM_060101_POP, planning: "5120:46829", design: "8274:63129", code: transport/form/TransportFormModal }
+      - { name: 교통수단등록_비행기, kind: popup, screenCode: WEB_EM_060101_POP_2/2, planning: "5120:47557", design: "7153:32516" }
+      - { name: 교통수단정보불러오기, kind: popup, screenCode: WEB_EM_060101_POP, planning: "5120:46863", design: "8274:63129", code: transport/form/TransportInfoLoadModal }   # "기존정보불러오기"=060101_POP 등록폼(8274:63129) 내 버튼/서브팝업 — 전용 프레임 없음
+      - { name: 배정, kind: modal, screenCode: WEB_EM_060102_POP, planning: "5120:47711", design: "7442:29823", code: transport/assignment/TransportAssignmentModal }   # 교통수단 인원 배정 팝업(dual-panel 일정참가자↔배정인원). confirm=5120:46546 · 진입=P_4 7846:21524(행 펼침)
+
+# ===========================================================================
+# 운영관리 (company)  —  routes: /_authenticated/company/*  (company.tsx 권한 가드 하위)
+# ===========================================================================
+운영관리:
+
+  회사목록:
+    route: /company/list
+    code: features/company/company-list
+    api: [client-manage, common-code]   # common-code = CommonCodeItem 타입
+    e2e: ui-company.spec.ts
+    figma: { planning: "6405:78307", design: "1064:7334" }   # WEB_OM_0101_P (1:1 자가검증 확인: 회사 정보 목록). 컨테이너=20:20856
+
+  회사상세:
+    route: /company/detail
+    code: features/client          # 주의: UI 는 features/company/company-list, 수정 로직은 features/client
+    api: [client-manage]
+    e2e: ui-company.spec.ts
+    figma: { planning: "6808:55050", design: "2038:19296" }   # WEB_OM_0102_P · serviceStatus 변경은 updateClient 에 흡수
+
+  조직목록:
+    route: /company/group/list
+    code: features/company/group
+    api: [orgnz]
+    e2e: ui-company.spec.ts
+    figma: { planning: "6065:43704", design: "2141:12886" }   # WEB_OM_020101_P (1:1 자가검증: 조직 목록 — 디자인 타이틀이 "구성원 관리"라 혼동 주의)
+
+  구성원목록:
+    route: /company/group/detail
+    code: features/company/group
+    api: [member, user-manage, orgnz, user-file]   # user-file = 구성원 초대 엑셀(업로드/템플릿)
+    e2e: ui-company.spec.ts
+    figma: { planning: "6065:43384", design: "2126:15496" }   # WEB_OM_020201_P (Figma "구성원관리 상세" — 잠정)
+    views:
+      - { name: 구성원초대(개별), kind: popup, screenCode: WEB_OM_02020201_POP, planning: "6065:42246", design: "8688:93864", code: group/invite/InviteMemberPopup }
+      - { name: 구성원초대(일괄), kind: popup, screenCode: WEB_OM_020202_POP, planning: "6065:42900", design: "4783:40037" }   # planning=WEB_OM_02020202_TAB 잠정(기획 POP/TAB·번호 불일치)
+      - { name: 구성원정보수정, kind: popup, screenCode: WEB_OM_020203_POP, planning: "6065:42133", design: "2163:17575", code: group/list/MemberEditPopup }   # screenCode·node 위치(label exact-x) 도출 — 시각 미검증
+      - { name: 대표관리자위임, kind: modal, screenCode: none, planning: none, design: none, code: group/delegation/DelegatePermissionPopup }   # 확정부재: Figma 전용 프레임 없음(구두 진행). 코드만 구현(🟡 doc-gap). "대표권한위임"은 WEB_OM_020201_P 내 버튼 라벨뿐
+
+  조직관리:
+    route: /company/orgnz/list
+    code: features/company/orgnz
+    api: [orgnz]
+    e2e: ui-company-orgnz.spec.ts
+    figma: { planning: "6405:80530", design: "12431:60414" }   # WEB_OM_030101_P
+    views:
+      - { name: 조직엑셀업로드, kind: popup, screenCode: WEB_OM_030104_POP, planning: "6405:80461", design: "3879:31790", code: orgnz/excel/OrgnzUploadModal }
+      - { name: 구성원이동, kind: popup, screenCode: WEB_OM_030103_POP, planning: "6405:80609", design: "3955:12121", code: orgnz/member-move/OrgnzMoveModal }   # 구성원 조직 이동 모달(이동구성원·이동조직 트리). 구3879:32164는 조직일괄등록 결과(오매핑)
+      - { name: 구성원보기, kind: popup, screenCode: WEB_OM_030105_POP, planning: "6405:80609", design: "3982:33349", code: orgnz/member-move/OrgnzViewMembersModal }   # 구성원 보기 모달(코드·명·직급·직책·삭제)
+      - { name: 조직명수정, kind: popup, screenCode: WEB_OM_030102_POP, planning: "6405:79764", design: "3879:34342", code: orgnz/name-edit/OrgnzEditModal }
+      - { name: 조직삭제/확인, kind: popup, screenCode: WEB_OM_030106_POP, planning: "6405:79048", design: none }   # 확정부재(design): 전용 삭제확인 프레임 없음(org-list 인라인). 6405:79048=기획 프레임
+
+  인사코드관리:
+    route: /company/hrCode/list
+    code: features/company/hrCode
+    api: [hr-code]
+    e2e: domain-pages.spec.ts       # "인력코드 관리 페이지가 정상 로드된다" 테스트 보유
+    figma: { planning: "6405:78090", design: "3541:56643" }   # OM_0401_P (직급/직책)
+
+# ===========================================================================
+# 인증 (auth)  —  routes: / · /auth/*  (비인증 공개 플로우)
+# ===========================================================================
+인증:
+
+  로그인:
+    route: /                       # routes/index.tsx (로그인=루트) · /auth/select-client(회사선택)
+    code: features/auth/login
+    api: [auth, invite]          # invite = 초대조직 수락 플로우(WEB_LOGIN_0102/0103_P)
+    e2e: login.spec.ts              # + login-roles·client-select·role-screen-tour 보조
+    figma: { planning: "3574:63208", design: "1857:8441" }   # LOGIN_0101_P. 컨테이너=20:20853
+    views:
+      - { name: 로그인, kind: page, screenCode: LOGIN_0101_P, planning: "3574:63208", design: "1857:8441" }
+      - { name: 회사선택(초대조직), kind: page, screenCode: WEB_LOGIN_0102_P, planning: TODO, design: "1097:17093" }   # /auth/select-client
+      - { name: 회사선택(거절/수락), kind: page, screenCode: WEB_LOGIN_0103_P, planning: none, design: "2877:36070" }   # design 확정(사용자: 회사선택=한 화면 상태변형 세트 — 초대조직선택 1097:17093·거절/수락 2877:36070·alert/초대시/수락시/호버 1857:9044·1857:9273·1857:9287·1857:9300). 대표=2877:36070(거절/수락). 구 1428:17207=앱 핸드오프(오매핑)
+
+  회원가입:
+    route: /auth/sign-up-choice · /auth/sign-up · /auth/business-info · /auth/invite-email
+    code: features/auth/signup
+    api: [signup, invite, mobile-auth]
+    e2e: signup.spec.ts
+    figma: { planning: "3574:64041", design: "451:9610" }   # WEB_SU_01_P(유형선택). 컨테이너=20:20852
+    views:   # 폼 플로우만 — 완료/결과(신청완료·가입완료·앱안내)는 '가입완료' unit(features/auth/result ResultView)으로 분리(2026-06-16). 유형선택 중복(451:9690)·결과 view 이동
+      - { name: 유형선택, kind: page, screenCode: WEB_SU_01_P, planning: "3574:64041", design: "451:9610" }   # SignUpChoice. 변형 451:9690(구 구성원가입_유형=같은 화면)
+      - { name: 사업자정보입력, kind: page, screenCode: WEB_SU_0201_P, planning: "7272:66712", design: "7678:16596" }   # BusinessInfoForm(대표 신청)
+      - { name: 회원가입폼, kind: page, screenCode: WEB_SU_020201_P, planning: "7272:66579", design: "586:7492" }   # SignUpForm(대표). 약관동의 체크 UI 하단
+      - { name: 구성원가입폼(초대), kind: page, screenCode: WEB_SU_030301_P, planning: "7272:65701", design: "880:8754" }   # SignUpForm(초대받은 구성원). 구 '구성원가입_관리자'
+      - { name: 수집이용동의, kind: popup, screenCode: WEB_SU_020202_POP, planning: "7272:66552", design: "640:3468" }
+      - { name: 약관동의(전문), kind: popup, screenCode: WEB_SU_0203_P, planning: "7272:66499", design: "14381:9053" }   # 전문보기 팝업 5종: 14381:9053·14622:59744·14626:60088·14644:60340·14644:60408 (동의 UI는 회원가입폼 586:7492 하단)
+      - { name: 초대메일폼, kind: page, screenCode: TODO, planning: TODO, design: "889:10013" }   # InviteEmailForm
+      - { name: 초대안내메일(T), kind: page, screenCode: WEB_SU_030101_T, planning: "7272:65866", design: "723:2515" }   # 이메일 템플릿
+      - { name: 가입안내메일(T), kind: page, screenCode: WEB_SU_030102_T, planning: "3574:63303", design: "889:10118" }   # 이메일 템플릿
+
+  계정찾기:
+    route: /auth/find-id · /auth/select-id · /auth/find-pw · /auth/reset-pw
+    code: features/auth/find · features/account   # find-pw/select-id=auth/find · find-id/reset-pw/@repo/api/account=features/account
+    api: [account, mobile-auth]
+    e2e: public-routes-smoke.spec.ts   # /auth/find-id·/auth/find-pw 공개 render-smoke 보유
+    figma: { planning: "3574:62959", design: "1097:16990" }   # 로그인 캔버스(20:20853) 내 WEB_LOGIN_02*
+    views:
+      - { name: 아이디찾기, kind: page, screenCode: WEB_LOGIN_020101_P, planning: "3574:62959", design: "1097:16990" }
+      - { name: 아이디찾기(인증후), kind: page, screenCode: WEB_LOGIN_020102_P, planning: "3574:62930", design: "1097:17046" }
+      - { name: 비밀번호재설정, kind: page, screenCode: WEB_LOGIN_020201_P, planning: TODO, design: "1097:17183" }
+      - { name: 비밀번호재설정(완료), kind: page, screenCode: WEB_LOGIN_020202_P, planning: "3574:62843", design: "1097:17304" }   # design 자가확정(1:1): "비밀번호 변경이 완료되었습니다 다시 로그인" 완료 팝업. 구 1097:17256=재설정 입력폼(오매핑)
+
+  약관재동의:
+    route: /auth/terms-reagree
+    code: features/auth/terms-reagree
+    api: [terms]
+    e2e: terms-reagree.spec.ts      # render-smoke (골격). 전체 게이트 플로우는 spec 내 TODO
+    figma: { planning: TODO, design: none }   # 확정부재(design): 전용 시안 없음(조건부 재동의 플로우, 약관 전문 화면 재사용)
+
+  가입완료:                       # features/auth/result — ResultView 결과화면. 코드 정본=resultVariants.tsx (access/O/R/A/P/U)
+    route: /auth/result/$variant   # 구 회원가입 unit 의 신청완료·구성원가입_참가자/완료 result view 를 여기로 통합(2026-06-16, 코드 따라감)
+    code: features/auth/result
+    api: []                        # 표시 전용(완료 안내) — @repo/api 없음
+    e2e: signup.spec.ts            # 회원가입 결과페이지(뒤로가기 차단) 커버
+    figma: { planning: TODO, design: "929:842" }   # 대표=R/A/P 관리자완료
+    views:   # ResultView variant = resultVariants.tsx 의 access/O/R/A/P/U
+      - { name: 서비스신청완료(O), kind: page, screenCode: WEB_SU_0204_T, planning: TODO, design: "662:6754" }   # 대표 "서비스 신청완료! 감사합니다" 단계표시
+      - { name: 관리자·대표·파트너완료(R/A/P), kind: page, screenCode: WEB_SU_030401_P, planning: "7272:65701", design: "929:842" }   # "회원가입 완료 관리자 권한"+QR
+      - { name: 일반·참가자완료(U), kind: page, screenCode: WEB_SU_030502_P, planning: "7272:65654", design: "929:916" }   # "회원가입 완료 일반(참가자) 권한"+QR
+      - { name: 참가자접근제한(access), kind: page, screenCode: WEB_LOGIN_0103_P, planning: "7272:65676", design: "1428:17207" }   # "앱에서 만나요"(참가자→앱)
+
+# ===========================================================================
+# 마이페이지 (mypage)  —  routes: /mypage/*
+# ===========================================================================
+마이페이지:
+
+  회원정보:
+    route: /mypage/userinfo
+    code: features/mypage
+    api: [mypage, mobile-auth]
+    e2e: mypage.spec.ts
+    figma: { planning: "7272:44910", design: "2207:10359" }   # WEB_MY_0101_P(회원정보 기본). 컨테이너=20:20855
+    views:
+      - { name: 회원정보, kind: page, screenCode: WEB_MY_0101_P, planning: "7272:44910", design: "2207:10359" }
+      - { name: 휴대전화번호변경, kind: popup, screenCode: WEB_MY_0102_POP, planning: "7272:44805", design: "1675:13698" }   # design 자가확정(1:1): 회원정보 위 "휴대전화번호 변경" 팝업. 구 1984:14188=팝업 없는 회원정보 베이스(오매핑)
+
+  비밀번호변경:
+    route: /mypage/password
+    code: features/mypage
+    api: [mypage]
+    e2e: mypage.spec.ts            # 비밀번호변경 탭 커버
+    figma: { planning: "7272:44735", design: "1984:20857" }   # WEB_MY_02_P
+
+# ===========================================================================
+# 알림 (notification)  —  헤더 알림 패널 (전용 route 없음, SSE 는 shared)
+# ===========================================================================
+알림:
+
+  알림목록:
+    route: (헤더 패널 — 전용 route 없음)
+    code: features/notification
+    api: [notification]
+    e2e: notification-panel.spec.ts  # 벨 클릭→목록 API 골격. 읽음처리·SSE는 spec 내 TODO
+    figma: { planning: "6064:39444", design: "1260:6331" }   # WEB_NOTI_01_DW(알림 화면). 컨테이너=20:20854
+
+# ===========================================================================
+# 인프라 (figma 화면 없음 — 좌표만, 시각감사 대상 아님)
+# ===========================================================================
+인프라:
+
+  마스킹:
+    route: (전용 route 없음 — 가드/훅, 회사상세·구성원수정 진입 시 팝업)
+    code: features/masking
+    api: [pii-mask-unlock, mobile-auth]
+    e2e: masking-mount-guard.spec.ts   # + masking-cross-tab 보조
+    figma: { planning: none, design: "10781:165753" }   # 확정부재(planning): 마스킹은 인프라(가드/훅) — 전용 기획 페이지 없음. design=마스킹 해제 팝업(공통 1-4)
+    views:
+      - { name: 마스킹해제팝업, kind: popup, screenCode: none, planning: none, design: "10781:165753", code: masking/ui/MaskingTogglePopup }   # 확정부재(screenCode/planning): 인프라
+      - { name: 개인정보숨기기(Off), kind: page, screenCode: none, planning: none, design: "10781:165336" }
+      - { name: 개인정보숨기기(On), kind: page, screenCode: none, planning: none, design: "10781:165439" }
+
+  SMS:
+    route: /sms/* (attend·decline·terms — 참가자 SMS 랜딩, 공개)
+    code: features/sms
+    api: []                              # @repo/api import 없음
+    e2e: public-routes-smoke.spec.ts     # /sms 공개 render-smoke 보유
+    figma: { planning: none, design: none }   # 확정부재: SMS 참가자 랜딩은 앱 기획/디자인 소유(APP_INV), 웹은 thin bridge
+
+# ===========================================================================
+# 공통 (디자인 1-4 = "01.공통") — 컴포넌트 쇼케이스 + 레이아웃·약관/푸터·에러 화면
+# 유닛 아님(전역). 약관/푸터·에러는 필요 시 별도 유닛화.
+# ===========================================================================
+공통:
+  약관/푸터:
+    route: /terms/PrivacyPolicyPage · /terms/TermsOfServicePage (+ GNB 사업자정보)
+    code: routes/terms/*  (features 분리 없음)
+    api: []                # 현재 정적 콘텐츠(로컬 JSON/HTML 오버레이) — @repo/api/terms 미호출. terms API 는 약관재동의·회원가입 entities 소비. 서버 약관 연동 시 [terms] 추가
+    e2e: public-routes-smoke.spec.ts
+    figma: { planning: "5752:37182", design: "10832:168650" }   # WEB_FOOTER_TOPS_P (공통 1-4)
+    views:
+      - { name: 서비스이용약관, kind: page, screenCode: WEB_FOOTER_TOPS_P, planning: "5752:37182", design: "10832:168650" }
+      - { name: 개인정보처리방침, kind: page, screenCode: WEB_FOOTER_PP_P, planning: "5752:37098", design: "11066:156776" }
+      - { name: 약관동의팝업, kind: popup, screenCode: WEB_SU_020203_POP, planning: "7272:66526", design: "14622:59744" }   # 회원가입 플로우 소유(개인정보 수집·이용 동의)
+  에러:
+    route: /error/{403,404,network}
+    code: routes/error/*
+    api: []
+    e2e: system-error-pages.spec.ts
+    figma: { planning: TODO, design: "14421:9202" }   # 네트워크 오류/404 (공통 1-4). ERR_001=14421:9202·ERR_002=14430:12230

@@ -1,0 +1,29 @@
+<svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(6 0)">
+<path id="Union" d="M18.8661 0C24.3947 0 29.1193 3.48598 31.0179 8.40702C36.1122 9.25059 40 13.7308 40 19.1318C40 25.0359 35.3543 29.8403 29.5652 29.996V30H8.69565V29.9943C3.86726 29.8392 0 25.8249 0 20.8942C0 16.9827 2.43371 13.6473 5.85032 12.3581C6.28754 5.45884 11.9475 7.44493e-05 18.8661 0Z" fill="url(#paint0_linear_0_6)"/>
+<defs>
+<linearGradient id="paint0_linear_0_6" x1="15.5" y1="1.37091e-07" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F5FDFF"/>
+<stop offset="1" stop-color="#A6E2F3"/>
+</linearGradient>
+</defs>
+</g>
+<g transform="translate(0 16)">
+<path id="Union" d="M22.6393 0C29.2736 0 34.9431 4.18318 37.2215 10.0884C43.3346 11.1007 48 16.4769 48 22.9582C48 30.0431 42.4251 35.8084 35.4783 35.9952V36H10.4348V35.9931C4.64071 35.807 0 30.9899 0 25.0731C0 20.3793 2.92046 16.3768 7.02038 14.8297C7.54505 6.55061 14.337 8.93391e-05 22.6393 0Z" fill="url(#paint0_linear_0_5)"/>
+<defs>
+<linearGradient id="paint0_linear_0_5" x1="24" y1="0" x2="24" y2="36" gradientUnits="userSpaceOnUse">
+<stop stop-color="#EBFBFF"/>
+<stop offset="1" stop-color="#AFE9F9"/>
+</linearGradient>
+</defs>
+</g>
+<g transform="translate(28 17)">
+<path id="Union" d="M11.3196 0C14.6368 0 17.4716 2.09159 18.6107 5.04421C21.6673 5.55036 24 8.23846 24 11.4791C24 15.0216 21.2126 17.9042 17.7391 17.9976V18H5.21739V17.9966C2.32035 17.9035 0 15.4949 0 12.5365C0 10.1896 1.46023 8.18839 3.51019 7.41486C3.77253 3.2753 7.16851 4.46696e-05 11.3196 0Z" fill="url(#paint0_linear_0_4)"/>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="12" y1="0" x2="12" y2="18" gradientUnits="userSpaceOnUse">
+<stop stop-color="#EBFBFF"/>
+<stop offset="1" stop-color="#9FE0F2"/>
+</linearGradient>
+</defs>
+</g>
+</svg>

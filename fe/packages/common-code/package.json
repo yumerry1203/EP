@@ -1,0 +1,41 @@
+{
+  "name": "@repo/common-code",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "type-check": "tsc --noEmit"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./store": {
+      "types": "./src/store.ts",
+      "default": "./src/store.ts"
+    },
+    "./actions": {
+      "types": "./src/actions.ts",
+      "default": "./src/actions.ts"
+    },
+    "./useCodeList": {
+      "types": "./src/useCodeList.ts",
+      "default": "./src/useCodeList.ts"
+    }
+  },
+  "dependencies": {
+    "@repo/api": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "zustand": ">=5.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "react": "^19.2.0",
+    "typescript": "5.9.3",
+    "zustand": "^5.0.11"
+  }
+}

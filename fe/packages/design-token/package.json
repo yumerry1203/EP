@@ -1,0 +1,25 @@
+{
+  "name": "@repo/design-token",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "build:watch": "tsup --watch",
+    "prepare": "tsup"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens": "./src/tokens/index.ts",
+    "./tailwind/preset.js": "./src/tailwind/preset.js",
+    "./tailwind/preset.native.js": "./src/tailwind/preset.native.js",
+    "./tailwind/preset.cjs": "./dist/tailwind/preset.cjs",
+    "./tailwind/preset.native.cjs": "./dist/tailwind/preset.native.cjs",
+    "./styles/fonts.css": "./src/styles/fonts.css"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.0",
+    "typescript": "5.9.3"
+  }
+}

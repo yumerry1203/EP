@@ -1,0 +1,17 @@
+# 구조화 기획 스펙 예제 (L3) — 비밀번호변경 WEB_MY_02_P
+# 기획 Figma 디스크립션을 사람이 1회 구조화한 것. spec-check.mjs 가 코드와 결정적 대조.
+# 작성 주체 = 기획자(또는 핸드오프 시 FE). Figma 텍스트 AI 판독을 대체.
+screenCode: WEB_MY_02_P
+unit: 비밀번호변경
+code: features/mypage
+fields:
+  - currentPassword       # 현재 비밀번호
+  - newPassword           # 새 비밀번호
+  - confirmPassword       # 새 비밀번호 확인
+copy:
+  # 디자인 SoT 문구. 카탈로그 MSG.password.changed 가 "변경 완료되었습니다"(조사 누락)로 드리프트 → MISS
+  - "비밀번호 변경이 완료되었습니다"
+rules:
+  # 검증규칙 = 기획 SoT
+  - { desc: "새 비밀번호 일치 검증", grep: "비밀번호가 일치하지 않습니다" }
+  - { desc: "기존≠신규 검증(기획 §2)", grep: "기존 비밀번호와 다른" }   # 미구현 → MISS (검수 발견 재현)

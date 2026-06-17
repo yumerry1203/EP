@@ -1,0 +1,67 @@
+stages:
+  - deploy
+
+variables:
+  FRONT_PRJ: "landing"
+  PROJECT_NAME: "platform-ef"
+  PROJECT_DIR_NAME: "platform/ef"
+
+  # ------------------------------------------------------------
+  # 배포 경로 (develop 환경만)
+  # ------------------------------------------------------------
+  DEPLOY_DEV: "/home/fingate/docker/volumes/${PROJECT_DIR_NAME}-develop/front/${FRONT_PRJ}"
+
+  # ------------------------------------------------------------
+  # docker-compose 파일
+  # ------------------------------------------------------------
+  COMPOSE_DEV: "/home/fingate/docker/containers/${PROJECT_DIR_NAME}/front/docker-compose.doc.yml"
+
+  # ------------------------------------------------------------
+  # compose 서비스 이름
+  # ------------------------------------------------------------
+  CONTAINER_NAME_DEV: "$PROJECT_NAME-develop-$FRONT_PRJ"
+
+default:
+  tags: [platform-ef-web]
+  before_script:
+    - echo "Docs CI on $(hostname) as $(whoami)"
+    - ls -al
+
+# ====================================================================
+# LANDING DEPLOY (main 브랜치 push → develop 환경 자동 배포)
+# ====================================================================
+deploy_landing:
+  stage: deploy
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: on_success   # main 에 push 되면 자동 실행
+    - when: never
+  script:
+    # ----------------------------------------------------------------
+    # 1) 의존성 설치 + 정적 자원 빌드
+    #    - npm ci      : postinstall(vendor-gsap)로 js/vendor/ 생성
+    #    - npm run build: 배포 자산을 dist/ 로 수집 (scripts/build.cjs)
+    #                     css/ 는 폴더 통째로 복사되므로 @import 하는 파일까지 모두 포함
+    # ----------------------------------------------------------------
+    - npm ci
+    - npm run build
+
+    # ----------------------------------------------------------------
+    # 2) 배포 디렉토리 생성 및 정리
+    # ----------------------------------------------------------------
+    - mkdir -p "$DEPLOY_DEV"
+    - rm -rf "${DEPLOY_DEV:?}/"*
+
+    # ----------------------------------------------------------------
+    # 3) 빌드 산출물(dist/) 전체를 배포 디렉토리로 복사
+    #    - 배포 대상은 scripts/build.cjs 의 copyEntries 한 곳에서 관리
+    # ----------------------------------------------------------------
+    - cp -r dist/. "$DEPLOY_DEV"/
+
+    # ----------------------------------------------------------------
+    # 4) Docker 컨테이너 재시작
+    # ----------------------------------------------------------------
+    - docker compose -f "$COMPOSE_DEV" up -d --no-deps ${CONTAINER_NAME_DEV}
+    - docker logs --tail 50 ${CONTAINER_NAME_DEV} || true
+  environment:
+    name: docs

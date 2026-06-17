@@ -1,0 +1,55 @@
+{
+  "name": "fe",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev:admin": "pnpm --filter webAdmin dev",
+    "dev:app": "pnpm --filter appUser start",
+    "dev:app:clear": "pnpm --filter appUser start:clear",
+    "build:common": "pnpm --filter @repo/design-token build",
+    "build:admin:dev": "pnpm --filter webAdmin build",
+    "build:admin:prod": "pnpm --filter webAdmin build:prod",
+    "build:app:prod": "pnpm --filter appUser build:prod",
+    "preview:admin": "pnpm --filter webAdmin preview",
+    "lint": "pnpm -r --parallel run lint",
+    "lint:fix": "pnpm -r --parallel run lint:fix",
+    "type-check": "pnpm -r --parallel run type-check",
+    "type-check:admin:e2e": "pnpm --filter webAdmin type-check:e2e",
+    "check": "pnpm lint && pnpm type-check && pnpm test",
+    "test": "pnpm --filter webAdmin test:run && pnpm --filter appUser test:run",
+    "test:admin": "pnpm --filter webAdmin test:run",
+    "test:app": "pnpm --filter appUser test:run",
+    "test:watch:app": "pnpm --filter appUser test:watch",
+    "e2e": "pnpm --filter webAdmin e2e",
+    "generate:icons": "pnpm --filter @repo/icons generate",
+    "openapi": "node scripts/verify-api-openapi.mjs && pnpm exec openapi-typescript ./scripts/output/.cache-openapi.json -o ./packages/api/src/generated/openapi.ts",
+    "design-token-diff": "node scripts/design-token-diff.mjs",
+    "design-token-scan": "node scripts/design-token-scan.mjs",
+    "clean": "node scripts/clean.mjs",
+    "prepare": "lefthook install"
+  },
+  "dependencies": {
+    "react": "19.2.5"
+  },
+  "devDependencies": {
+    "lefthook": "^1.7.0",
+    "expo": "~55.0.15",
+    "openapi-typescript": "7.13.0",
+    "react-native": "0.83.4"
+  },
+  "engines": {
+    "node": "22.21.1",
+    "pnpm": ">=10.0.0 <11.0.0"
+  },
+  "packageManager": "pnpm@10.0.0",
+  "pnpm": {
+    "patchedDependencies": {
+      "@expo/cli@55.0.24": "patches/@expo__cli@55.0.24.patch"
+    },
+    "overrides": {
+      "yaml": ">=2.8.3",
+      "postcss": ">=8.5.10",
+      "ws@>=8.0.0 <8.20.1": ">=8.20.1"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# 생성 파일 — tsr generate 산출물 (format 대상 제외, 재생성 시 덮어써짐)
+src/routeTree.gen.ts
+
+# 빌드 산출물
+dist
+coverage

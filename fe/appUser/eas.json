@@ -1,0 +1,75 @@
+{
+  "cli": {
+    "version": ">=18.4.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "base": {
+      "node": "22.21.1",
+      "cache": {
+        "key": "v1-pnpm-moggoji",
+        "paths": ["node_modules", "../node_modules"]
+      },
+      "env": {
+        "EXPO_NO_METRO_WORKSPACE_ROOT": "1",
+        "SYSTEM_CODE": "MOGGOJI",
+        "EXPO_PUBLIC_APP_PLATFORM": "app"
+      }
+    },
+    "development": {
+      "extends": "base",
+      "developmentClient": true,
+      "distribution": "internal",
+      "channel": "development",
+      "ios": {
+        "simulator": true
+      },
+      "env": {
+        "API_BASE_URL": "https://eventflow-gw-dev.fingate.kr"
+      }
+    },
+    "development:device": {
+      "extends": "base",
+      "developmentClient": true,
+      "distribution": "internal",
+      "channel": "development",
+      "ios": {
+        "simulator": false
+      },
+      "env": {
+        "API_BASE_URL": "https://eventflow-gw-dev.fingate.kr"
+      }
+    },
+    "preview": {
+      "extends": "base",
+      "distribution": "internal",
+      "channel": "preview",
+      "env": {
+        "API_BASE_URL": "https://eventflow-gw-dev.fingate.kr"
+      }
+    },
+    "production": {
+      "extends": "base",
+      "distribution": "store",
+      "channel": "production",
+      "autoIncrement": true,
+      "environment": "production",
+      "env": {
+        "API_BASE_URL": "https://eventflow-gw-dev.fingate.kr"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "ascApiKeyPath": "./AuthKey_CW257GHF9Q.p8",
+        "ascApiKeyId": "CW257GHF9Q",
+        "ascApiKeyIssuerId": "db4bb598-4444-4491-833e-3ed57ca8577e"
+      },
+      "android": {
+        "serviceAccountKeyPath": "./play-store-key.json",
+        "track": "internal"
+      }
+    }
+  }
+}

@@ -1,0 +1,390 @@
+html.is-modal-open,
+body.is-modal-open {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body.is-modal-open {
+  position: fixed;
+  left: 0;
+  right: 0;
+  width: 100%;
+}
+body#inquiry header{
+  border-bottom: 1px solid var(--color-gray-e);
+}
+.inquiry-main {
+  background: #fff;
+}
+
+.inquiry-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 19rem 2.4rem 18rem;
+  min-height:79.2rem;
+}
+
+.inquiry-card {
+  width: 100%;
+  max-width: 43.2rem;
+}
+
+.inquiry-title {
+  text-align: center;
+}
+
+.inquiry-title h1 {
+  font-size: 3.2rem;
+  line-height: 4.6rem;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.inquiry-title p {
+  margin-top: 1.6rem;
+  font-size: 1.6rem;
+  line-height: 2.8rem;
+  color: #444;
+}
+
+.inquiry-form {
+  margin-top: 4rem;
+}
+
+.inquiry-field + .inquiry-field {
+  margin-top: 2.4rem;
+}
+
+.inquiry-input {
+  width: 100%;
+  height: 5.6rem;
+  border: 1px solid #ddd;
+  border-radius: 0.8rem;
+  padding: 0 2.4rem;
+  font-size: 1.6rem;
+  color: #1a1a1a;
+  background: #fff;
+}
+
+.inquiry-input::placeholder {
+  color: #999;
+}
+
+.inquiry-consent {
+  margin-top: 1.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.inquiry-checkbox {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #ddd;
+  border-radius: 0.4rem;
+  background: #fff;
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.inquiry-checkbox::after {
+  content: "";
+  position: absolute;
+  left: 0.55rem;
+  top: 0.25rem;
+  width: 0.6rem;
+  height: 1rem;
+  border: solid #fff;
+  border-width: 0 0.2rem 0.2rem 0;
+  transform: rotate(45deg);
+  opacity: 0;
+}
+
+.inquiry-consent.is-checked .inquiry-checkbox {
+  border-color: #11c5a7;
+  background: #11c5a7;
+}
+
+.inquiry-consent.is-checked .inquiry-checkbox::after {
+  opacity: 1;
+}
+
+.inquiry-consent__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-size: 1.4rem;
+  line-height: 2rem;
+  color: #666;
+}
+
+.inquiry-consent__required {
+  color: #11c5a7;
+  font-weight: 600;
+}
+
+.inquiry-consent__text {
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+.inquiry-submit {
+  margin-top: 6rem;
+  width: 100%;
+  height: 5.6rem;
+  border: 0;
+  border-radius: 0.8rem;
+  font-size: 1.6rem;
+  line-height: 2.8rem;
+  font-weight: 500;
+  background: var(--color-primary);
+  cursor: pointer;
+  color:var(--color-white);
+}
+
+.inquiry-submit:disabled {
+  color: #999;
+  background: var(--color-bg);
+  cursor: not-allowed;
+}
+
+.inquiry-submit-complete {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rem;
+  width: 100%;
+  max-width: 43.2rem;
+}
+
+.inquiry-hero.is-submitted .inquiry-card {
+  display: none;
+}
+
+.inquiry-hero.is-submitted .inquiry-submit-complete {
+  display: flex;
+}
+
+.inquiry-submit-complete .text {
+  font-size:3.2rem;
+  line-height:4.6rem;
+  font-weight: 600;
+  text-align: center;
+}
+.inquiry-submit-complete .text span{
+  color:var(--color-primary);
+}
+.policy-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: none;
+}
+
+.policy-modal.is-open {
+  display: block;
+}
+
+.policy-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(26, 26, 26, 0.4);
+}
+
+.policy-modal__dialog {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 48rem;
+  background: var(--color-white);
+  border-radius: 1.6rem;
+  overflow: hidden;
+}
+.policy-modal__dialog .policy-modal__head {
+  position: relative;
+  height: 7.2rem;
+  padding: 2.1rem 0;
+}
+.policy-modal__dialog .policy-modal__head h2 {
+  font-size: 2rem;
+  text-align: center;
+  line-height: 3rem;
+  font-weight: 600;
+}
+.policy-modal__dialog .policy-modal__head .policy-modal__close {
+  position: absolute;
+  right: 2.8rem;
+  top: 2.1rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.policy-modal__dialog .policy-modal__head .policy-modal__close:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.4rem;
+  height: 2.4rem;
+  background: url(../images/icon_close.svg) no-repeat center center/contain;
+}
+
+.policy-modal__body {
+  padding: 2.8rem;
+  max-height: min(52rem, 100vh - 24rem);
+  overflow: auto;
+}
+
+.policy-modal__body p {
+  font-size: 1.6rem;
+  line-height: 2.8rem;
+  color: var(--color-black);
+}
+
+.policy-modal__body p + p {
+  margin-top: 3.2rem;
+}
+
+.policy-modal__body .highlight {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.policy-modal__foot {
+  padding: 0 2.8rem 2.8rem;
+  display: flex;
+  gap: 1.2rem;
+}
+
+.policy-modal__btn {
+  width: 100%;
+  height: 5.6rem;
+  border-radius: 0.8rem;
+  font-size: 1.6rem;
+  line-height: 2.8rem;
+  cursor: pointer;
+}
+
+.policy-modal__btn--cancel {
+  border: 1px solid var(--color-gray-4);
+  color: var(--color-black);
+  background: var(--color-white);
+}
+
+.policy-modal__btn--agree {
+  border: 0;
+  color: var(--color-white);
+  background: var(--color-primary);
+  font-weight: 600;
+}
+
+.submit-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: none;
+}
+
+.submit-modal.is-open {
+  display: block;
+}
+
+.submit-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.submit-modal__dialog {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 48rem;
+  background: var(--color-white);
+  border-radius: 1.6rem;
+}
+
+.submit-modal__body {
+  padding: 4rem 2.8rem 2.4rem;
+  text-align: center;
+}
+
+.submit-modal__body p {
+  font-size: 1.8rem;
+  line-height: 2.8rem;
+  font-weight: 500;
+  color: var(--color-black);
+}
+
+.submit-modal__foot {
+  padding: 0 2.8rem 2.8rem;
+}
+
+.submit-modal__confirm {
+  width: 100%;
+  height: 5.6rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: 1.6rem;
+  line-height: 2.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Mobile & Tablet (max-width: 1024px) */
+@media (max-width: 1024px) {
+  .inquiry-hero {
+    min-height:57rem;
+    padding: 8rem 2.4rem;
+    max-width:36rem;
+    margin:0 auto;
+  }
+  .inquiry-title{
+    h1{font-size: 2.6rem; line-height: 3.8rem;}
+  }
+  .inquiry-submit-complete .text{
+    font-size: 2.6rem;
+    line-height: 3.8rem;
+  }
+  .inquiry-submit-complete img{
+    width:5.3rem;
+    height:7.2rem;
+    object-fit: contain;
+  }
+  .policy-modal__dialog{
+    position: static;
+    transform: none;
+    width: 100%;
+    height: 100vh;
+    border-radius: 0;
+  }
+  .policy-modal__dialog .policy-modal__head{
+    height: 5.6rem;
+    padding:1.6rem 2.4rem 1.6rem 6.4rem;
+  }
+  .policy-modal__dialog .policy-modal__head h2{
+    text-align: left;
+  }
+  .policy-modal__body{
+    max-height: none;
+  }
+  .policy-modal__head .policy-modal__close{
+    top:1.6rem;
+    right:auto;
+    left:2.4rem;
+  }
+}

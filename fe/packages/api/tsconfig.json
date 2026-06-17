@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    // ES2022: 모노레포 단일 target — webAdmin·appUser 번들러가 트랜스파일, 패키지는 소스 직소비
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    // 빌드 없음(source-only — exports 가 src/*.ts 직접 참조). type-check 전용이라 emit 설정 불필요.
+    "noEmit": true
+  },
+  "include": ["src/**/*"]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "landing",
+  "private": true,
+  "scripts": {
+    "vendor:gsap": "node scripts/vendor-gsap.cjs",
+    "build": "node scripts/vendor-gsap.cjs && node scripts/build.cjs",
+    "postinstall": "node scripts/vendor-gsap.cjs"
+  },
+  "dependencies": {
+    "gsap": "^3.15.0"
+  }
+}

@@ -1,0 +1,54 @@
+---
+description: Landing HTML/JS — design sync, semantics, GSAP/Lottie hooks, motion-oriented markup; forbids Tailwind/inline/CSS-in-page styles
+globs: landing/**/*.html,landing/**/*.js
+alwaysApply: false
+---
+
+# Landing: markup & scripting
+
+작업 범위: `landing/**/*.html`, `landing/**/*.js`. 세부 명세는 `.cursor/agents/landing-interactive-fe-senior.md`.
+
+## 디자인 싱크
+
+- 디자인과 동일 우선: spacing, typography, radius, shadow, **animation timing**.
+- 마크업·스크립트는 디자인 측정값·플로우 설명 없을 때 최소 질문으로 확인.
+
+## 금지
+
+- `style` 인라인, `<style>...</style>` 태그, **Tailwind·유틸 프레임워크**.
+- 의미 없는 wrapper·유틸 class 남발.
+
+## 시맨틱·클래스
+
+- 적극: `header`, `nav`, `section`, `footer`, `h1`–`h6`. `div`는 레이아웃에 필요할 때만.
+- 표현 클래스는 섹션 단위로 최소화. 애니메이션 타깃은 **`js-*` 접두사**로 분리.
+
+```html
+<section class="hero">
+  <div class="hero__visual js-hero-visual"></div>
+</section>
+```
+
+- 스크립트는 가능하면 `.js-*`만 선택해 스타일 클래스와 책임 분리.
+- 타임라인·섹션 스크럽 연결 가능하도록 **섹션 단위 진입점**을 설계.
+
+## GSAP · ScrollTrigger
+
+- 마크업은 ScrollTrigger(`trigger`/pin/stagger) 선택이 쉬운 형제·부모 구조 유지.
+
+## Lottie (향후)
+
+- 전용 컨테이너 분리 (`lottie-*` 클래스 등). autoplay/on-click 재생 가능하도록 `data-*·aria`만 남기고 로직 분리.
+
+## 이미지
+
+- 에셋 없으면 placeholder: `landing/images/symbol.svg` 등 + `alt`/`aria-label`.
+- blur/glow는 HTML이 아니라 SCSS(CSS) 우선.
+
+## 주석
+
+- 각 `section` 경계와 주요 블록에 HTML 주석으로 구간 라벨(예 Hero, Feature).
+
+## 작업 전
+
+- `landing/README.md`, 현재 `index.html` 섹션·스크립트 로드 순서 확인.

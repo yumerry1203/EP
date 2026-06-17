@@ -1,0 +1,62 @@
+diff --git a/build/src/utils/dir.js b/build/src/utils/dir.js
+index 807385915992cf169f236385b2e552c1cdbdca78..052fd7c801dc4d03ee345b104d4e51d95892521d 100644
+--- a/build/src/utils/dir.js
++++ b/build/src/utils/dir.js
+@@ -87,13 +87,41 @@ const ensureDirectory = (path)=>{
+         recursive: true
+     });
+ };
++// Workaround: Node.js 22.x fs.cpSync/fs.promises.cp segfaults on Windows
++// with non-ASCII paths (e.g. Korean usernames). Use recursive copy instead.
++// See: https://github.com/nodejs/node/pull/61950
++function _copySyncRecursive(src, dest) {
++    const stat = _fs().default.statSync(src);
++    if (stat.isDirectory()) {
++        _fs().default.mkdirSync(dest, { recursive: true });
++        for (const entry of _fs().default.readdirSync(src)) {
++            _copySyncRecursive(
++                _path().default.join(src, entry),
++                _path().default.join(dest, entry)
++            );
++        }
++    } else {
++        _fs().default.copyFileSync(src, dest);
++    }
++}
++async function _copyAsyncRecursive(src, dest) {
++    const stat = await _fs().default.promises.stat(src);
++    if (stat.isDirectory()) {
++        await _fs().default.promises.mkdir(dest, { recursive: true });
++        for (const entry of await _fs().default.promises.readdir(src)) {
++            await _copyAsyncRecursive(
++                _path().default.join(src, entry),
++                _path().default.join(dest, entry)
++            );
++        }
++    } else {
++        await _fs().default.promises.copyFile(src, dest);
++    }
++}
+ const copySync = (src, dest)=>{
+     const destParent = _path().default.dirname(dest);
+     if (!_fs().default.existsSync(destParent)) ensureDirectory(destParent);
+-    _fs().default.cpSync(src, dest, {
+-        recursive: true,
+-        force: true
+-    });
++    _copySyncRecursive(src, dest);
+ };
+ const copyAsync = async (src, dest)=>{
+     const destParent = _path().default.dirname(dest);
+@@ -102,10 +130,7 @@ const copyAsync = async (src, dest)=>{
+             recursive: true
+         });
+     }
+-    await _fs().default.promises.cp(src, dest, {
+-        recursive: true,
+-        force: true
+-    });
++    await _copyAsyncRecursive(src, dest);
+ };
+ const removeAsync = (path)=>{
+     return _fs().default.promises.rm(path, {

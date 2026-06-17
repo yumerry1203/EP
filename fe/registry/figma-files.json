@@ -1,0 +1,8 @@
+{
+  "$meta": {
+    "note": "Figma 파일키(URL 의 /design/ 뒤 문자열)만. 노드/화면 좌표 = registry/unit-registry.yaml.",
+    "structure": "디자인·기획 각각 '한 파일'. web/app·도메인 구분은 파일이 아니라 노드(페이지) 단위(unit-registry). design=EF_디자인(토큰 Style Guide + 전 화면), planning=EF(전 기획, web/app 페이지 혼재)."
+  },
+  "design":   { "fileKey": "nAkmE607jA6z6ONQUFMyRt/" },
+  "planning": { "fileKey": "0jeRDPYk2lGOm3Wq5MY5Pt" }
+}

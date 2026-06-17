@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>모꼬지 관리자</title>
+    <!-- 관리자 전용 앱 — 검색엔진 크롤링 방지, robots.txt와 동일 의도 -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="모꼬지 — 행사 관리 시스템" />
+
+    <!--
+      JS 번들보다 먼저: @font-face 등록 + font-family (Vite CSS 주입 전 첫 페인트부터 Pretendard 요청).
+      번들의 @import fonts만 쓰면 첫 페인트에 웹폰트 규칙이 없어 시스템 폰트 → 상호작용 후에야 갱신되는 현상이 날 수 있음.
+    -->
+    <style>
+      html,
+      body {
+        font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, 'Roboto', sans-serif;
+      }
+    </style>
+    <link rel="stylesheet" href="/fonts.css" />
+
+    <!--
+      Google Maps(Places·Geocoder) 는 주소 검색 / 행사 위치 검색에서만 온디맨드 로드.
+      preconnect는 즉시 사용할 출처에만 써야 하므로 → dns-prefetch로 DNS 조회만 미리 수행.
+    -->
+    <link rel="dns-prefetch" href="https://maps.googleapis.com" />
+
+    <!--
+      크리티컬 Pretendard 가중치만 preload (실무: 초기 화면에 실제로 쓰는 weight만).
+      as="font" + type="font/woff2" + crossorigin 은 브라우저 권장 패턴.
+    -->
+    <link rel="preload" as="font" type="font/woff2"
+          href="/fonts/Pretendard-Regular.woff2" crossorigin fetchpriority="high" />
+    <link rel="preload" as="font" type="font/woff2"
+          href="/fonts/Pretendard-Medium.woff2" crossorigin fetchpriority="high" />
+    <link rel="preload" as="font" type="font/woff2"
+          href="/fonts/Pretendard-SemiBold.woff2" crossorigin fetchpriority="high" />
+    <!-- 인증 레이아웃 사이드바 로고: 초기 HTML에서 발견 (LCP 요청 탐색) -->
+    <link rel="preload" as="image" href="/images/common/icon_nav_empty.svg" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

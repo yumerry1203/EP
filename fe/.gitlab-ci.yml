@@ -1,0 +1,382 @@
+stages:
+  - review
+  - build
+  - deploy
+
+variables:
+  PROJECT_NAME: "platform-ef"
+  PROJECT_DIR_NAME: "platform/ef"
+
+  NODE_VERSION: "22.21.1"
+  PNPM_VERSION: "10.0.0"
+  PNPM_CACHE_DIR: ".pnpm-store"
+
+  WEB_ADMIN_DIR: "webAdmin"
+
+  # ------------------------------------------------------------
+  # MR 자동 AI 리뷰 (review:ai) 설정
+  # ------------------------------------------------------------
+  FE_MAX_DIFF_LINES: "2500"
+
+  # webAdmin 정적 빌드 산출물 (Vite)
+  ADMIN_DIST_DIR: "webAdmin/dist/web"
+
+  # webAdmin 전용 배포 경로 (appUser 는 EAS 가 관리 — GitLab 에서 빌드·배포하지 않음)
+  DEPLOY_DEV_WEB: "/home/fingate/docker/volumes/${PROJECT_DIR_NAME}-develop/front/web"
+  DEPLOY_PROD_WEB: "/home/fingate/docker/volumes/${PROJECT_DIR_NAME}/front/web"
+
+  COMPOSE_DEV: "/home/fingate/docker/containers/${PROJECT_DIR_NAME}/front/docker-compose.develop.yml"
+  COMPOSE_PROD: "/home/fingate/docker/containers/${PROJECT_DIR_NAME}/front/docker-compose.production.yml"
+
+  WEB_SERVICE_NAME_DEV: "${PROJECT_NAME}-develop-web"
+  WEB_SERVICE_NAME_PROD: "${PROJECT_NAME}-web"
+
+default:
+  tags:
+    - platform-ef-web
+  # 기본 pull-only; pull-push 는 build_web_* · verify_app 에서만 (pnpm store 시드·갱신)
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .pnpm-store
+    policy: pull
+  before_script:
+    - echo "Front CI on $(hostname) as $(whoami)"
+    - pwd
+    - ls -al
+    # Node 버전을 exact pin (${NODE_VERSION}) — package.json engines·.nvmrc와 일치해야 함
+    # nvm install 은 idempotent — 이미 설치된 버전이면 "already installed" 메시지만 출력 (grep 부분 매치 오판 방지)
+    - |
+      if command -v node >/dev/null 2>&1; then
+        echo "Current node (before pin): $(node -v)"
+      else
+        echo "Node is not installed (before pin)"
+      fi
+
+      export NVM_DIR="$HOME/.nvm"
+      [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+
+      nvm install "${NODE_VERSION}"
+      nvm use "${NODE_VERSION}"
+    - node -v
+    - npm -v
+    - corepack enable
+    - corepack prepare pnpm@${PNPM_VERSION} --activate
+    - pnpm -v
+    - pnpm config set store-dir ${PNPM_CACHE_DIR}
+    - pnpm install --frozen-lockfile
+
+# =========================================================
+# review:ai - MR 자동 AI 리뷰 (Claude Code)
+# ---------------------------------------------------------
+# 모든 MR 트리거에서 실행. 같은 repo 의 fe/scripts/mr-review.sh 를 직접 호출.
+# BLOCK 판정 시 잡이 실패 → 머지 차단 (allow_failure: false).
+#
+# 필요한 CI 변수 (Settings → CI/CD → Variables, Masked 권장):
+#   - PF_EF_FE_MR_REVIEW_BOT_KEY       GitLab API 토큰 (api scope)
+#   - PF_EF_FE_CLAUDE_CODE_OAUTH_TOKEN Claude Code OAuth 토큰
+#
+# 룰 단일 source of truth: fe/.claude/agents/{webAdmin,appUser}-reviewer.md
+# 로컬 동등 명령:           Claude Code 세션에서 /review (fe/.claude/commands/review.md)
+# =========================================================
+review:ai:
+  stage: review
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
+    - when: never
+  # default.before_script (pnpm install 등) 를 덮어써서 가벼운 셋업만 수행
+  before_script:
+    - echo "MR Review CI on $(hostname) as $(whoami)"
+    - |
+      export NVM_DIR="$HOME/.nvm"
+      [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+      nvm install "${NODE_VERSION}"
+      nvm use "${NODE_VERSION}"
+    - node -v
+    - npm -v
+    # Claude Code CLI 설치 (runner 가 영속 캐시 없는 경우 대비)
+    - command -v claude >/dev/null 2>&1 || npm install -g @anthropic-ai/claude-code
+    - claude --version || true
+  script:
+    - export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && nvm use "${NODE_VERSION}"
+    # 같은 repo 의 스크립트 직접 실행 (BASH_SOURCE 기준 .claude/agents/ 자동 로드)
+    - bash scripts/mr-review.sh
+  allow_failure: false
+  timeout: 15m
+  interruptible: true
+
+# =========================================================
+# appUser - verify only
+# ---------------------------------------------------------
+# 네이티브 앱 빌드·배포는 EAS(Expo Application Services)가 관리.
+# GitLab CI 는 type-check / lint / test 만 수행 (MR 코드 품질 검증).
+# 실제 .ipa/.apk 빌드: `eas build --profile {development|preview|production}`
+# OTA 업데이트:         `eas update --branch {preview|production}`
+# 자세한 내용: appUser/docs/BUILD-AND-DEPLOY.md
+# =========================================================
+verify_app:
+  stage: build
+  # pnpm store 를 GitLab 캐시에 push — build_web_* 가 안 돈 파이프라인·신규 runner 에서도 lockfile 키 기준 캐시 적재 가능
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .pnpm-store
+    policy: pull-push
+  rules:
+    # BC-2: MR 에서도 appUser/packages 변경 시 verify 실행 (verify_admin 과 대칭)
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - .gitlab-ci.yml
+        - appUser/**/*
+        - packages/**/*
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+      when: on_success
+    - when: never
+  script:
+    - echo "Verifying appUser (type-check / lint / test)"
+    - pnpm --filter appUser run type-check
+    - pnpm --filter appUser run lint
+    - pnpm --filter appUser run test:run
+
+# =========================================================
+# webAdmin - verify (lint / type-check / test)
+# ---------------------------------------------------------
+# verify_app 과 동일 패턴 — MR 트리거 시 코드 품질 검증.
+# build_web_* 의 build 단계에 `tsc -b` 가 포함되긴 하지만, lint / unit test 는
+# 별도로 강제되지 않아 verify 누락 구멍이 있었음. 이를 메우는 잡.
+# =========================================================
+verify_admin:
+  stage: build
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .pnpm-store
+    policy: pull-push
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - .gitlab-ci.yml
+        - webAdmin/**/*
+        - packages/**/*
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+      when: on_success
+    - when: never
+  script:
+    - echo "Verifying webAdmin (lint / type-check / e2e-types / test)"
+    - pnpm --filter webAdmin run lint
+    # BC-1: packages ESLint (webAdmin cwd·../packages 경로) — lefthook lint-packages 와 동일 패턴
+    - cd webAdmin && pnpm exec eslint --no-warn-ignored ../packages/api/src ../packages/common-code/src ../packages/icons/src && cd ..
+    - pnpm --filter webAdmin run type-check
+    # BC-3: E2E 스펙 TS 타입체크 (tsconfig.e2e.json) — `type-check`(tsc -b)는 e2e 제외이므로
+    #       자동 잡에서 누락되던 구멍을 메움. e2e_admin 은 수동 트리거라 런타임 전엔 타입오류 미검출.
+    - pnpm --filter webAdmin run type-check:e2e
+    - pnpm --filter webAdmin run test:run
+  interruptible: true
+
+# =========================================================
+# webAdmin - E2E (수동 트리거 전용)
+# ---------------------------------------------------------
+# CI에서 E2E를 자동 실행하지 않는 이유:
+#   1. E2E는 실행 중인 앱(localhost:8001)과 실서버가 필요 — runner 환경에서 별도 셋업 필요
+#   2. E2E_PASSWORD 등 시크릿 변수가 없으면 전체 스위트가 skip되어 CI 신뢰도 저하
+#   3. 도메인·API 서버 상태에 따라 간헐 실패 → MR 머지 차단 부적합
+#
+# 사용 방법:
+#   - GitLab UI에서 파이프라인 수동 트리거 (when: manual)
+#   - 필요 CI/CD Variables (Settings → CI/CD → Variables, Masked 권장):
+#       E2E_PASSWORD            테스트 계정 비밀번호
+#       E2E_ADMIN_EMAIL         총관리자(O) 계정 이메일
+#       E2E_R_EMAIL             대표관리자(R) 계정 이메일
+#       E2E_A_EMAIL             관리자(A) 계정 이메일
+#       E2E_P_EMAIL             운영파트너(P) 계정 이메일
+#       E2E_U_EMAIL             일반사용자(U) 계정 이메일
+#       E2E_MULTI_CLIENT_EMAIL  다회사 계정 이메일 (org-switch 전용)
+#       VITE_API_BASE_URL       백엔드 API 서버 주소
+#   - E2E_PASSWORD 미설정 시 password 필요 스펙 전체 skip (signup.spec.ts 등은 실행)
+#   - 로컬 실행: 앱 기동(pnpm dev:admin) 후 `pnpm e2e` (fe 루트)
+# =========================================================
+e2e_admin:
+  stage: build
+  needs:
+    - job: verify_admin
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - webAdmin/**/*
+        - packages/**/*
+      when: manual
+      allow_failure: true
+    - when: never
+  variables:
+    VITE_API_BASE_URL: "${VITE_API_BASE_URL}"
+    E2E_PASSWORD: "${E2E_PASSWORD}"
+    E2E_ADMIN_EMAIL: "${E2E_ADMIN_EMAIL}"
+    E2E_R_EMAIL: "${E2E_R_EMAIL}"
+    E2E_A_EMAIL: "${E2E_A_EMAIL}"
+    E2E_P_EMAIL: "${E2E_P_EMAIL}"
+    E2E_U_EMAIL: "${E2E_U_EMAIL}"
+    E2E_MULTI_CLIENT_EMAIL: "${E2E_MULTI_CLIENT_EMAIL}"
+  script:
+    - echo "Running webAdmin E2E (Playwright) — manual trigger"
+    - pnpm --filter webAdmin run e2e
+  artifacts:
+    when: always
+    paths:
+      - webAdmin/e2e/playwright-report/
+      - webAdmin/e2e/test-results/
+    expire_in: 3 days
+  timeout: 30m
+  interruptible: true
+
+# =========================================================
+# webAdmin - build env (Vite build-time 주입)
+# ---------------------------------------------------------
+# VITE_* 는 vite build 시 JS 번들에 박힘 — .env git 미추적(OWASP) 후 CI 주입 필수.
+# 기본값: dev GW. GitLab CI/CD Variables 의 VITE_API_BASE_URL 이 있으면 우선(운영 GW 전환용).
+# Maps 등: VITE_GOOGLE_MAPS_API_KEY — 필요 시 동일하게 Variables 로 추가.
+# =========================================================
+.webadmin_build_env:
+  variables:
+    VITE_API_BASE_URL: "https://eventflow-gw-dev.fingate.kr"
+  script:
+    - |
+      if [ -z "${VITE_API_BASE_URL}" ]; then
+        echo "ERROR: VITE_API_BASE_URL is required for webAdmin Vite build (unset → localhost:9999 baked into bundle)"
+        exit 1
+      fi
+    - 'echo "webAdmin API target: ${VITE_API_BASE_URL}"'
+
+# =========================================================
+# webAdmin - develop
+# =========================================================
+build_web_develop:
+  extends: .webadmin_build_env
+  stage: build
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .pnpm-store
+    policy: pull-push
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+      changes:
+        - .gitlab-ci.yml
+        - webAdmin/**/*
+        - packages/**/*
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+      when: manual
+    - when: never
+  script:
+    - !reference [.webadmin_build_env, script]
+    - echo "Building webAdmin for develop"
+    - pnpm --filter "./webAdmin..." run build
+    - 'test -d "${ADMIN_DIST_DIR}" || { echo "webAdmin dist not found: ${ADMIN_DIST_DIR}"; exit 1; }'
+    - tar -C "${ADMIN_DIST_DIR}" -czf webAdmin-dev.tar.gz --exclude-vcs .
+  artifacts:
+    paths:
+      - webAdmin-dev.tar.gz
+    expire_in: 1 week
+
+deploy_web_develop:
+  stage: deploy
+  needs:
+    - job: build_web_develop
+      artifacts: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+      changes:
+        - .gitlab-ci.yml
+        - webAdmin/**/*
+        - packages/**/*
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+      when: on_success
+    - when: never
+  script:
+    - echo "Deploying webAdmin to develop"
+    - mkdir -p "${DEPLOY_DEV_WEB}"
+    - rm -rf "${DEPLOY_DEV_WEB:?}/"*
+    - tar -xzf webAdmin-dev.tar.gz -C "${DEPLOY_DEV_WEB}"
+    - docker compose -f "${COMPOSE_DEV}" up -d "${WEB_SERVICE_NAME_DEV}"
+    - docker compose -f "${COMPOSE_DEV}" restart "${WEB_SERVICE_NAME_DEV}"
+    - docker logs --tail 50 "${WEB_SERVICE_NAME_DEV}" || true
+  environment:
+    name: develop/webAdmin
+
+# =========================================================
+# webAdmin - production
+# =========================================================
+build_web_production:
+  extends: .webadmin_build_env
+  stage: build
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .pnpm-store
+    policy: pull-push
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      changes:
+        - .gitlab-ci.yml
+        - webAdmin/**/*
+        - packages/**/*
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+      when: manual
+    - when: never
+  script:
+    - !reference [.webadmin_build_env, script]
+    - echo "Building webAdmin for production"
+    - pnpm --filter "./webAdmin..." run build:prod
+    - 'test -d "${ADMIN_DIST_DIR}" || { echo "webAdmin dist not found: ${ADMIN_DIST_DIR}"; exit 1; }'
+    - tar -C "${ADMIN_DIST_DIR}" -czf webAdmin-prod.tar.gz --exclude-vcs .
+  artifacts:
+    paths:
+      - webAdmin-prod.tar.gz
+    expire_in: 1 week
+
+deploy_web_production:
+  stage: deploy
+  needs:
+    - job: build_web_production
+      artifacts: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      changes:
+        - .gitlab-ci.yml
+        - webAdmin/**/*
+        - packages/**/*
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+      when: on_success
+    - when: never
+  script:
+    - echo "Deploying webAdmin to production"
+    - mkdir -p "${DEPLOY_PROD_WEB}"
+    - rm -rf "${DEPLOY_PROD_WEB:?}/"*
+    - tar -xzf webAdmin-prod.tar.gz -C "${DEPLOY_PROD_WEB}"
+    - docker compose -f "${COMPOSE_PROD}" up -d "${WEB_SERVICE_NAME_PROD}"
+    - docker compose -f "${COMPOSE_PROD}" restart "${WEB_SERVICE_NAME_PROD}"
+    - docker logs --tail 50 "${WEB_SERVICE_NAME_PROD}" || true
+  environment:
+    name: production/webAdmin

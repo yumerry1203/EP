@@ -1,0 +1,151 @@
+{
+  "name": "@repo/api",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./types": {
+      "types": "./src/types/index.ts",
+      "default": "./src/types/index.ts"
+    },
+    "./auth": {
+      "types": "./src/modules/auth.ts",
+      "default": "./src/modules/auth.ts"
+    },
+    "./mobile-auth": {
+      "types": "./src/modules/mobile-auth.ts",
+      "default": "./src/modules/mobile-auth.ts"
+    },
+    "./mypage": {
+      "types": "./src/modules/mypage.ts",
+      "default": "./src/modules/mypage.ts"
+    },
+    "./account": {
+      "types": "./src/modules/account.ts",
+      "default": "./src/modules/account.ts"
+    },
+    "./signup": {
+      "types": "./src/modules/signup.ts",
+      "default": "./src/modules/signup.ts"
+    },
+    "./terms": {
+      "types": "./src/modules/terms.ts",
+      "default": "./src/modules/terms.ts"
+    },
+    "./device": {
+      "types": "./src/modules/device.ts",
+      "default": "./src/modules/device.ts"
+    },
+    "./notification": {
+      "types": "./src/modules/notification.ts",
+      "default": "./src/modules/notification.ts"
+    },
+    "./today": {
+      "types": "./src/modules/today.ts",
+      "default": "./src/modules/today.ts"
+    },
+    "./invite": {
+      "types": "./src/modules/invite.ts",
+      "default": "./src/modules/invite.ts"
+    },
+    "./orgnz": {
+      "types": "./src/modules/orgnz.ts",
+      "default": "./src/modules/orgnz.ts"
+    },
+    "./member": {
+      "types": "./src/modules/member.ts",
+      "default": "./src/modules/member.ts"
+    },
+    "./event": {
+      "types": "./src/modules/event.ts",
+      "default": "./src/modules/event.ts"
+    },
+    "./hr-code": {
+      "types": "./src/modules/hr-code.ts",
+      "default": "./src/modules/hr-code.ts"
+    },
+    "./common-code": {
+      "types": "./src/modules/common-code.ts",
+      "default": "./src/modules/common-code.ts"
+    },
+    "./client-manage": {
+      "types": "./src/modules/client-manage.ts",
+      "default": "./src/modules/client-manage.ts"
+    },
+    "./schedule": {
+      "types": "./src/modules/schedule.ts",
+      "default": "./src/modules/schedule.ts"
+    },
+    "./event-participant": {
+      "types": "./src/modules/event-participant.ts",
+      "default": "./src/modules/event-participant.ts"
+    },
+    "./event-participant-self": {
+      "types": "./src/modules/event-participant-self.ts",
+      "default": "./src/modules/event-participant-self.ts"
+    },
+    "./event-room": {
+      "types": "./src/modules/event-room.ts",
+      "default": "./src/modules/event-room.ts"
+    },
+    "./event-option-schedule": {
+      "types": "./src/modules/event-option-schedule.ts",
+      "default": "./src/modules/event-option-schedule.ts"
+    },
+    "./user-manage": {
+      "types": "./src/modules/user-manage.ts",
+      "default": "./src/modules/user-manage.ts"
+    },
+    "./user-file": {
+      "types": "./src/modules/user-file.ts",
+      "default": "./src/modules/user-file.ts"
+    },
+    "./common-file": {
+      "types": "./src/modules/common-file.ts",
+      "default": "./src/modules/common-file.ts"
+    },
+    "./pii-mask-unlock": {
+      "types": "./src/modules/pii-mask-unlock.ts",
+      "default": "./src/modules/pii-mask-unlock.ts"
+    },
+    "./event-transport": {
+      "types": "./src/modules/event-transport.ts",
+      "default": "./src/modules/event-transport.ts"
+    },
+    "./code-mapping": {
+      "types": "./src/modules/code-mapping.ts",
+      "default": "./src/modules/code-mapping.ts"
+    },
+    "./code": {
+      "types": "./src/modules/code.ts",
+      "default": "./src/modules/code.ts"
+    },
+    "./subscription": {
+      "types": "./src/modules/subscription.ts",
+      "default": "./src/modules/subscription.ts"
+    },
+    "./sys-log": {
+      "types": "./src/modules/sys-log.ts",
+      "default": "./src/modules/sys-log.ts"
+    }
+  },
+  "scripts": {
+    "type-check": "tsc --noEmit",
+    "test": "jest --config jest.config.cjs",
+    "test:run": "jest --config jest.config.cjs"
+  },
+  "dependencies": {
+    "axios": "1.17.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "typescript": "5.9.3"
+  }
+}

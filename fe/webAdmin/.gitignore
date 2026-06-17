@@ -1,0 +1,48 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+*-cwd
+docker/
+
+# Rollup Visualizer
+stats.html
+
+# Playwright E2E (playwright.config.ts — 산출물은 e2e/ 아래)
+e2e/test-results/
+e2e/playwright-report/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# TanStack Router
+.tanstack/
+src/routeTree.gen.ts
+
+# 환경별 env (시크릿 포함 — Parameter Store에서 관리)
+.env
+.env.local
+.env.dev
+.env.prod
+
+# Claude Code · 기타 에이전트 — 이 프로젝트 하위의 .claude/ 는 개인 로컬 메모리만 존재
+# (팀 공유 하네스 — agents/skills/commands/hooks/knowledge — 는 fe/.claude/ 에 있음)
+.claude/
+.cursor/

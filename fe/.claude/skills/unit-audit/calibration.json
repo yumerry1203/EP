@@ -1,0 +1,11 @@
+{
+  "_doc": "L6 캘리브레이션 — 사용자/코드로 확인된 ground-truth 라벨. impl-scan --calibrate 가 스캐너 판정과 대조해 정밀도 측정. key=유닛/뷰 name. expected: implemented | mock | partial | missing. 새 확인 사실이 생기면 추가(회귀 방지).",
+  "labels": [
+    { "key": "구성원초대(개별)", "expected": "implemented", "note": "사용자 확인 2026-06-16 — 개별/일괄 팝업 화면 다 있음" },
+    { "key": "구성원정보수정", "expected": "implemented", "note": "MemberEditPopup 실존(폼·검증)" },
+    { "key": "미가입자확인", "expected": "implemented", "note": "UnsignedParticipantModal 실존" },
+    { "key": "비밀번호변경", "expected": "implemented", "note": "폼·schema·mutation 구현(기존≠신규 refine은 검증 디테일)" },
+    { "key": "마스킹해제팝업", "expected": "implemented", "note": "MaskingTogglePopup + useMaskingToggle(@repo/api/pii-mask-unlock)" },
+    { "key": "SMS", "expected": "mock", "note": "코드 확인 — 데이터 하드코딩·등록 API 미연동(목업)" }
+  ]
+}

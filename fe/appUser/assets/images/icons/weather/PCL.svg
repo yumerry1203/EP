@@ -1,0 +1,22 @@
+<svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame 1561954518">
+<path id="Union" d="M11.3196 30C14.6368 30 17.4716 32.0916 18.6107 35.0442C21.6673 35.5504 24 38.2385 24 41.4791C24 45.0216 21.2126 47.9042 17.7391 47.9976V48H5.21739V47.9966C2.32035 47.9035 0 45.4949 0 42.5365C0 40.1896 1.46023 38.1884 3.51019 37.4149C3.77253 33.2753 7.16851 30 11.3196 30Z" fill="url(#paint0_linear_0_4)"/>
+<circle id="Ellipse 5792" cx="26" cy="26" r="22" fill="url(#paint1_linear_0_4)"/>
+<path id="Union_2" d="M41.433 27C44.1973 27 46.5596 28.743 47.5089 31.2035C50.0561 31.6253 52 33.8654 52 36.5659C52 39.518 49.6771 41.9202 46.7826 41.998V42H36.3478V41.9971C33.9336 41.9196 32 39.9125 32 37.4471C32 35.4914 33.2169 33.8237 34.9252 33.1791C35.1438 29.7294 37.9738 27 41.433 27Z" fill="url(#paint2_linear_0_4)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="12" y1="30" x2="12" y2="48" gradientUnits="userSpaceOnUse">
+<stop stop-color="#EBFBFF"/>
+<stop offset="1" stop-color="#AFE9F9"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_4" x1="21.8444" y1="4" x2="33.8222" y2="37.2444" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFD56A"/>
+<stop offset="0.603808" stop-color="#FFC84D"/>
+<stop offset="1" stop-color="#FFB703"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_4" x1="42" y1="27" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+<stop stop-color="#EBFBFF"/>
+<stop offset="1" stop-color="#9FE0F2"/>
+</linearGradient>
+</defs>
+</svg>

@@ -1,0 +1,39 @@
+/**
+ * Pretendard 웹폰트 (@font-face)
+ *
+ * 사용법: @import '@repo/design-token/styles/fonts.css';
+ * 주의: 폰트 파일은 각 프로젝트의 public/fonts/ 디렉토리에 있어야 합니다.
+ *       Pretendard-Regular/Medium/SemiBold/Bold — 각 .woff2 (Bold는 font-weight:700 · `font-bold`용).
+ */
+ 
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Pretendard-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Pretendard-Medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Pretendard-SemiBold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Pretendard-Bold.woff2') format('woff2');
+}

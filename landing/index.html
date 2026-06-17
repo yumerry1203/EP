@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>모꼬지 — 보험사·GA 행사 운영 플랫폼</title>
+    <meta name="description" content="참가자 초대부터 응답 수집, 일정·객실·교통 관리까지 한 번에." />
+    <link rel="canonical" href="https://moggoji.kr/" />
+    <meta property="og:title" content="모꼬지 — 행사 운영 플랫폼" />
+    <meta property="og:description" content="행사 운영의 복잡함을 한 눈에" />
+    <meta property="og:image" content="https://moggoji.kr/images/og-image.png" />
+    <meta property="og:url" content="https://moggoji.kr/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:site_name" content="모꼬지" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="모꼬지 — 행사 운영 플랫폼" />
+    <meta name="twitter:description" content="행사 운영의 복잡함을 한 눈에" />
+    <meta name="twitter:image" content="https://moggoji.kr/images/og-image.png" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link
+      rel="preload"
+      href="fonts/Pretendard-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="fonts/Pretendard-Bold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="images/img_main_3.png"
+    >
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "모꼬지",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "iOS, Android",
+        "url": "https://moggoji.kr/"
+      }
+    </script>
+    <link rel="stylesheet" href="css/style.css" />
+    <!-- 페이지 로드 시 스크롤을 최상단으로 설정 -->
+    <script>
+      if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+      }
+      window.scrollTo(0, 0);
+    </script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner">        
+        <a class="logo" href="index.html">
+          <img src="images/logo_black.svg" alt="모꼬지" />
+        </a>
+        <nav class="nav">
+          <div class="nav-links">
+            <a href="#section1">모꼬지</a>
+            <a href="#section3">주요기능</a>
+            <a href="#section7">다운로드</a>
+          </div>
+          <a href="inquiry.html" class="btn-primary">무료체험</a>    
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section id="visual">
+        <div class="section-inner">
+          <div class="text">
+            <h1>
+              <span>행사 운영의 복잡함을 한 눈에,</span>
+              <span>모꼬지</span>
+            </h1>
+            <p>
+              사람은 많아도 운영은 가볍게
+            </p>
+            <a class="btn-primary" href="inquiry.html">무료체험 신청</a>
+          </div>
+          <div class="visual-image">
+            <img class="hero-collage-item" src="images/img_main_3.png" alt="초대장" fetchpriority="high" />
+            <img class="hero-collage-item" src="images/img_main.png" alt="일정" />
+            <picture>
+              <source media="(max-width: 1024px)" srcset="images/img_main_1_mo.png" />
+              <img class="hero-collage-item" src="images/img_main_1.png" alt="모바일 행사안내" />
+            </picture>
+            <img class="hero-collage-item" src="images/img_main_2.png" alt="관리자 공지" />
+            <img class="hero-collage-item" src="images/img_main_4.svg" alt="회사 아이콘" />
+            <img class="hero-collage-item" src="images/img_main_5.svg" alt="버스아이콘" />
+            <img class="hero-collage-cursor" src="images/icon_cursor.svg" alt="커서" aria-hidden="true" />
+          </div>
+        </div>
+      </section>
+      <div class="tab-nav-wrap">
+        <nav class="mobile-tab-nav" aria-label="페이지 섹션">
+          <a href="#section1" class="mobile-tab-nav__link is-active">모꼬지</a>
+          <a href="#section3" class="mobile-tab-nav__link">주요기능</a>
+          <a href="#section7" class="mobile-tab-nav__link">다운로드</a>
+        </nav>
+      </div>
+
+      <section id="section1">
+        <div class="section-inner">
+          <div class="problems-wrap">
+            <h2>
+              참가자는 많아질수록,<br>
+              행사 운영은<br>
+              점점 더 복잡해지니까요.
+            </h2>
+            <div class="problems-masonry">
+              <!-- 왼쪽 열 -->
+              <div class="problems-col">
+                <article class="problems-card">
+                  <div class="problems-card__icon"><img src="images/icon_section1_1.svg" alt="" /></div>
+                  <p class="problems-card__title">엑셀 지옥</p>
+                </article>
+                <p class="problems-pill">#참가자 명단</p>
+                <article class="problems-card">
+                  <div class="problems-card__icon"><img src="images/icon_section1_2.svg" alt="" /></div>
+                  <p class="problems-card__title">수많은 인원 파악 장애</p>
+                </article>
+                <article class="problems-card">
+                  <div class="problems-card__icon"><img src="images/icon_section1_3.svg" alt="" /></div>
+                  <p class="problems-card__title">일정 변경 혼선</p>
+                </article>
+                <p class="problems-pill">#변경 사항 공유 혼란</p>
+                <article class="problems-card">
+                  <div class="problems-card__icon"><img src="images/icon_section1_4.svg" alt="" /></div>
+                  <p class="problems-card__title">문의 민원 폭주</p>
+                </article>
+                <article class="problems-card">
+                  <div class="problems-card__icon"><img src="images/icon_section1_5.svg" alt="" /></div>
+                  <p class="problems-card__title">전달 누락</p>
+                </article>
+              </div>
+
+              <!-- 오른쪽 열 -->
+              <div class="problems-col">
+                <article class="problems-card">
+                  <div class="problems-card__icon"><img src="images/icon_section1_6.svg" alt="" /></div>
+                  <p class="problems-card__title">반복 공지</p>
+                </article>
+                <p class="problems-pill">#소통 문제로 마감 지연</p>
+                <article class="problems-card">
+                  <div class="problems-card__icon"><img src="images/icon_section1_7.svg" alt="" /></div>
+                  <p class="problems-card__title">불참 인원 파악</p>
+                </article>
+                <article class="problems-card">
+                  <div class="problems-card__icon"><img src="images/icon_section1_8.svg" alt="" /></div>
+                  <p class="problems-card__title">정보 미아</p>
+                </article>
+                <article class="problems-card">
+                  <div class="problems-card__icon"><img src="images/icon_section1_9.svg" alt="" /></div>
+                  <p class="problems-card__title">수기 관리의 한계</p>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="section2">
+        <div class="section-inner">
+          <div class="text">
+            <img src="images/symbol.svg" alt="모꼬지 심볼" />
+            <h2>
+              <span class="line-row">행사 준비와 운영까지</span>
+              <span class="line-row">실수와 혼선없이 <br class="mobile-only"/>한 <span class="line"></span>번에 해결해 드려요</span>
+            </h2>
+            <strong>모꼬지</strong>
+          </div>
+        </div>
+      </section>
+
+      <section id="section3">
+        <div class="section-inner">
+          <div id="pc1" class="divice-pc is-active">
+            <div class="text">
+              <h2>
+                참가자 초대부터<br class="pc-only"/>
+                응답 수집,<br />
+                참석 관리까지
+              </h2>
+              <p>
+                행사 참가 대상자를 한 번에 초대하고,<br />
+                응답 현황부터 참석 여부까지 체계적으로 관리할 수 있어요.<br class="pc-only" />
+                복잡한 인원 관리도 더 빠르고<br class="mobile-only"/> 간편하게 운영해보세요.
+              </p>
+            </div>
+
+            <div class="device-wrap">                  
+              <div class="device-slide">
+                <div class="item is-active">
+                  <img src="images/device_pc_1_1.png" alt=""/>
+                </div>
+                <div class="item">
+                  <img src="images/device_pc_1_2.png" alt=""/>
+                </div>
+                <div class="item">
+                  <img src="images/device_pc_1_3.png" alt=""/>
+                </div>
+              </div>
+              <div class="device-pager">                
+                <div class="device-dots">
+                  <button type="button" class="dot is-active" role="tab" aria-selected="true" aria-label="1번 화면">
+                  </button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="2번 화면">
+                  </button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="3번 화면">
+                  </button>
+                </div>                
+              </div>
+            </div>
+          </div>
+          <div id="pc2" class="divice-pc">
+            <div class="text">
+              <h2>
+                복잡한 행사<br class="pc-only"/>
+                일정 관리도<br class="mobile-only"/> 더 쉽고<br class="pc-only"/>
+                체계적으로
+              </h2>
+              <p>
+                일정 등록부터 시간별 운영 관리,<br class="mobile-only"/> 참가자 일정 안내까지<br class="pc-only"/>
+                행사 진행에 필요한 과정을<br class="mobile-only"/> 간편하게 관리할 수 있어요.
+              </p>
+            </div>
+
+            <div class="device-wrap">                  
+              <div class="device-slide">
+                <div class="item is-active">
+                  <img src="images/device_pc_2_1.png" alt=""/>
+                </div>
+                <div class="item">
+                  <img src="images/device_pc_2_2.png" alt=""/>
+                </div>
+                <div class="item">
+                  <img src="images/device_pc_2_3.png" alt=""/>
+                </div>
+              </div>
+              <div class="device-pager">                
+                <div class="device-dots">
+                  <button type="button" class="dot is-active" role="tab" aria-selected="true" aria-label="1번 화면">
+                  </button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="2번 화면">
+                  </button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="3번 화면">
+                  </button>
+                </div>                
+              </div>
+            </div>
+          </div>
+          <div id="pc3" class="divice-pc">
+            <div class="text">
+              <h2>
+                수많은 인원의<br />
+                객실·교통 관리도<br />
+                더 간편하게
+              </h2>
+              <p>
+                참가자별 객실 배정부터 차량 및<br class="mobile-only"/> 교통 편성 관리까지<br class="pc-only"/>
+                운영에 필요한 과정을<br class="mobile-only"/> 간편하게 관리할 수 있어요.
+              </p>
+            </div>
+
+            <div class="device-wrap">                  
+              <div class="device-slide">
+                <div class="item is-active">
+                  <img src="images/device_pc_3_1.png" alt=""/>
+                </div>
+                <div class="item">
+                  <img src="images/device_pc_3_2.png" alt=""/>
+                </div>
+                <div class="item">
+                  <img src="images/device_pc_3_3.png" alt=""/>
+                </div>
+                <div class="item">
+                  <img src="images/device_pc_3_4.png" alt=""/>
+                </div>
+              </div>
+              <div class="device-pager">                
+                <div class="device-dots">
+                  <button type="button" class="dot is-active" role="tab" aria-selected="true" aria-label="1번 화면">
+                  </button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="2번 화면">
+                  </button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="3번 화면">
+                  </button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="4번 화면">
+                  </button>
+                </div>                
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="section4">
+        <div class="section-inner">
+          <div id="mobile1" class="divice-mo is-active">
+            <div class="text">
+              <h2>
+                실시간으로 전달되는<br />
+                행사 공지도<br />
+                더 빠르고 간편하게.
+              </h2>
+              <p>
+                중요 안내부터 변경 사항, 푸시 알림까지<br />
+                필요한 정보를 즉시 받을 수 있어요.
+              </p>
+            </div>
+            <div class="device-wrap">                  
+              <div class="device-slide">
+                <div class="item is-active">
+                  <img src="images/device_mo_1_1.png" alt=""/>
+                </div>
+                <div class="item">
+                  <img src="images/device_mo_1_2.png" alt=""/>
+                </div>
+                <div class="item">
+                  <img src="images/device_mo_1_3.png" alt=""/>
+                </div>
+              </div>
+              <div class="device-pager">                
+                <div class="device-dots">
+                  <button type="button" class="dot is-active" role="tab" aria-selected="true" aria-label="1번 화면">
+                  </button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="2번 화면">
+                  </button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="3번 화면">
+                  </button>
+                </div>                
+              </div>
+            </div>
+          </div>
+          <div id="mobile2" class="divice-mo">
+            <div class="text">
+              <h2>
+                복잡한 행사 일정과<br />
+                장소 정보도<br />
+                한-눈에 확인
+              </h2>
+              <p>
+                일정별 시간과 장소, 객실 정보까지<br />
+                필요한 정보를 쉽고 직관적으로<br class="mobile-only"/> 확인할 수 있어요.
+              </p>
+            </div>
+
+            <div class="device-wrap">                  
+              <div class="device-slide">
+                <div class="item is-active">
+                  <img src="images/device_mo_2_1.png" alt=""/>
+                </div>
+                <div class="item">
+                  <img src="images/device_mo_2_2.png" alt=""/>
+                </div>
+                <div class="item">
+                  <img src="images/device_mo_2_3.png" alt=""/>
+                </div>
+                <div class="item">
+                  <img src="images/device_mo_2_4.png" alt=""/>
+                </div>
+              </div>
+              <div class="device-pager">                
+                <div class="device-dots">
+                  <button type="button" class="dot is-active" role="tab" aria-selected="true" aria-label="1번 화면">
+                  </button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="2번 화면">
+                  </button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="3번 화면">
+                  </button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="4번 화면">
+                  </button>
+                </div>                
+              </div>
+            </div>
+          </div>
+          <div id="mobile3" class="divice-mo">
+            <div class="text">
+              <h2>
+                행사 참여 준비와<br />
+                진행 과정도<br />
+                헤메지 않도록
+              </h2>
+              <p>
+                꼭 필요한 안내를 놓치지 않도록 한곳에 담았어요.<br />
+                준비사항 확인부터 참가 안내,<br class="mobile-only"/> 실시간 진행 정보까지<br class="pc-only"/>
+                간편하게 전달할 수 있어요.
+              </p>
+            </div>
+
+            <div class="device-wrap">                  
+              <div class="device-slide">
+                <div class="item is-active">
+                  <img src="images/device_mo_3_1.png" alt=""/>
+                </div>
+                <div class="item">
+                  <img src="images/device_mo_3_2.png" alt=""/>
+                </div>
+                <div class="item">
+                  <img src="images/device_mo_3_3.png" alt=""/>
+                </div>
+              </div>
+              <div class="device-pager">                
+                <div class="device-dots">
+                  <button type="button" class="dot is-active" role="tab" aria-selected="true" aria-label="1번 화면">
+                  </button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="2번 화면">
+                  </button>
+                  <button type="button" class="dot" role="tab" aria-selected="false" aria-label="3번 화면">
+                  </button>
+                </div>                
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <section id="section5">
+        <div class="section-inner">
+          <div class="text">
+            <h2>
+              관리는 복잡해지는데,<br />
+              시장은 계속 커집니다
+            </h2>
+            <p>
+              보험사 및 연간 관련 행사 규모는 늘어나고 있고,<br />
+              관리는 더욱 어려워지고 있습니다.
+            </p>
+            <ul>
+              <li>
+                <div class="title">보험사</div>
+                <div class="number">4,000개+</div>
+                <div class="desc">금감원 · KIRI · 법인보험대리점 통합공시</div>
+              </li>
+              <li>
+                <div class="title">GA</div>
+                <div class="number">54개+</div>
+                <div class="desc">금감원 · KIRI · 법인보험대리점 통합공시</div>
+              </li>
+              <li>
+                <div class="title">추정 연간 행사 시장 규모</div>
+                <div class="number">3,800억</div>
+                <div class="desc">보험사·대형 GA 시상식 및 인센티브 트립 기준</div>
+              </li>
+              <li>
+                <div class="title">단일 메가 이벤트 참가자</div>
+                <div class="number">1,500명+</div>
+                <div class="desc">한화생명 2024 연도대상 규모</div>
+              </li>
+              <li>
+                <div class="title">전체 활동 GA 설계사 수</div>
+                <div class="number">29만명</div>
+                <div class="desc">2024년 말 기준, 전체 설계사의 44.3% 차지</div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="section6">
+        <div class="section-inner">
+          <div class="text">
+            <h2>
+              <span class="pc-only">데이터는 강력하게 보호하고, 행사는 유연하게 운영하세요.</span>
+              <span class="mobile-only">
+                데이터는 강력하게<br />
+                보호하고, 행사는<br />
+                유연하게 운영하세요.
+              </span>
+            </h2>
+          </div>
+          <ul>
+            <li>
+              <div class="title">보안·컴플라이언스 설계</div>
+              <div class="desc">민감한 참가자 정보와 여권 데이터, 금융 당국의 규제를 선제적으로 준수</div>
+              <img src="images/icon_section6_1.svg" alt="보안" />
+            </li>
+            <li>
+              <div class="title">엔터프라이즈급 암호화</div>
+              <div class="desc">모든 개인정보 암호화 저장, 특히 여권정보 컬럼 완전 격리 및 파기 정책</div>
+              <img src="images/icon_section6_2.svg" alt="암호화" />
+            </li>
+            <li>
+              <div class="title">ISMS-P 인증 로드맵</div>
+              <div class="desc">2027년 인증 취득을 목표로 개인정보 보호 및 정보 보호 관리 체계 구축 중</div>
+              <img src="images/icon_section6_3.svg" alt="로드맵" />
+            </li>
+            <li>
+              <div class="title">금감원 클라우드 대응</div>
+              <div class="desc">2025 개정 가이드라인 대응 패키지 제공, 보험사 본사 감사 요건 지원</div>
+              <img src="images/icon_section6_4.svg" alt="클라우드" />
+            </li>
+          </ul>
+          <p>
+            <span class="pc-only">* 개인정보 보호법 · 위치정보의 보호 및 이용 등에 관한 법률 · 전자금융감독규정 제14조의2 준수</span>
+            <span class="mobile-only">
+              * 개인정보 보호법 · 위치정보의 보호 및 이용 등에 관한<br />
+              법률 · 전자금융감독규정 제14조의2 준수
+            </span>
+          </p>
+        </div>
+      </section>
+
+      <section id="section7">
+        <div class="section-inner">
+          <div class="text">
+            <h2>
+              앱스토어에서 지금<br />다운로드하세요.
+            </h2>
+            <div class="tags">
+              <span class="tag"># 행사관리</span>
+              <span class="tag"># 행사준비</span>
+              <span class="tag"># 행사참여</span>
+            </div>
+          </div>
+          <div class="qr pc-only">
+            <!-- qr code -->
+            <div style="width:134px; height:134px; background-color:var(--color-gray-d);"></div>
+            <!-- /qr code -->
+            <div class="app-links"> 
+              <span>
+                <img src="images/icon_apple.svg" alt="앱스토어" />
+                AppStore
+              </span>
+              <span>
+                <img src="images/icon_google.svg" alt="구글플레이" />
+                GooglePlay
+              </span>
+            </div>
+          </div>
+          <div class="mobile-only app-store-buttons">
+            <a href="#" class="store-button">
+              <img src="images/icon_apple.svg" alt="App Store" />
+              <span>App Store</span>
+            </a>
+            <a href="#" class="store-button">
+              <img src="images/icon_google.svg" alt="Google Play" />
+              <span>Google Play</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="section-inner">
+          <div class="footer-contents">
+            <div class="pc-only">
+              <img src="images/logo_white.svg" alt="모꼬지 로고" />
+              <div class="info">(주)핀게이트<br />대표자 한형규<br />사업자등록번호 349-81-02732<br />  주소 서울특별시 중구 칠패로 28, 3층</div>
+            </div>
+            <div class="footer-col-group">
+              <div class="footer-col">
+                <p class="footer-col-title">서비스</p>
+                <ul>
+                  <li><a href="#features">주요기능</a></li>
+                  <li><a href="#download">다운로드</a></li>
+                </ul>
+              </div>
+              <div class="footer-col">
+                <p class="footer-col-title">회사</p>
+                <ul>
+                  <li><a href="https://fingate.kr/" target="_blank">회사소개</a></li>
+                  <li><a href="https://eventflow-dev.fingate.kr/terms/PrivacyPolicyPage" target="_blank">개인정보처리방침</a></li>
+                </ul>
+              </div>
+              <div class="footer-col">
+                <p class="footer-col-title">문의</p>
+                <ul>
+                  <li>
+                    <img src="images/icon_mail.svg"/>
+                    moggoji@fingate.kr
+                  </li>
+                  <li>평일 10:00 ~ 18:00 &nbsp;(주말/공휴일 휴무)</li>
+                  <li class="pc-only">
+                    <a href="#none" class="btn-common">
+                      어드민 로그인
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="info mobile-only">(주)핀게이트<br />대표자 한형규<br />사업자등록번호 349-81-02732<br />  주소 서울특별시 중구 칠패로 28, 3층</div>
+          <div class="footer-bottom">
+            <div class="footer-social-slot" aria-label="소셜" role="list">
+              <a href="#"><img src="images/icon_sns.svg" alt="브랜드 로고" /></a>
+              <a href="#"><img src="images/icon_talk.svg" alt="브랜드 로고" /></a>
+              <a href="#"><img src="images/icon_blog.svg" alt="브랜드 로고" /></a>
+            </div>
+            <p class="copyright">Copyright © FINGATE Corp. All Rights Reserved.</p>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script src="js/vendor/gsap.min.js"></script>
+    <script src="js/vendor/ScrollTrigger.min.js"></script>
+    <script src="js/gsap-pc.js" defer></script>
+    <script src="js/gsap-mobile.js" defer></script>
+    <script src="js/gsap-init.js" defer></script>
+    <script src="js/main.js" defer></script>
+  </body>
+</html>
